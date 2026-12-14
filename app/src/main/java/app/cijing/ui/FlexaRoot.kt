@@ -128,6 +128,7 @@ fun FlexaRoot(app: AppContainer) {
                             onOpen = { verb -> openVerb(nav, verb) },
                         )
                     }
+                    composable("library") { LibraryRoute(requireNotNull(app.dictionary.value?.library)) { nav.popBackStack() } }
                     composable("settings") { SettingsRoute(app, nav) }
                     composable("licenses") { LicensesRoute(onBack = { nav.popBackStack() }) }
                     composable("ocr") {

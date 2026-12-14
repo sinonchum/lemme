@@ -11,6 +11,37 @@ import app.cijing.data.*
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class LemmeTest {
+    @Test fun personalLibrary() {
+        val context = RuntimeEnvironment.getApplication()
+        val dict = Dictionary.open(context)
+        val library = requireNotNull(dict.library)
+        fun find(lang: LangFilter) = dict.search("zorbix",lang,null).mapNotNull { it.article }.flatMap { it.meanings }
+        library.install("a.tsv",2,"zorbix\t法语示例".byteInputStream())
+        val id = library.books().first().id
+        assertTrue("法语示例" in find(LangFilter.FR))
+        assertFalse("法语示例" in find(LangFilter.EN))
+        assertTrue(runCatching { library.install("broken.tsv",1,"test\t测试\nbad".byteInputStream()) }.isFailure)
+        assertEquals(1,library.books().size)
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { zip ->
+            fun put(name: String, bytes: ByteArray) {
+                zip.putNextEntry(java.util.zip.ZipEntry("test.$name")); zip.write(bytes); zip.closeEntry()
+            }
+            val text = "英语示例".toByteArray()
+            put("ifo","StarDict's dict ifo file\nwordcount=1\nsametypesequence=m".toByteArray())
+            put("idx","zorbix\u0000".toByteArray()+java.nio.ByteBuffer.allocate(8).putInt(0).putInt(text.size).array())
+            put("dict",text)
+        }
+        library.install("test.zip",1,out.toByteArray().inputStream())
+        assertTrue(find(LangFilter.ALL).containsAll(listOf("英语示例","法语示例")))
+        library.enable(id,false)
+        assertFalse("法语示例" in find(LangFilter.ALL))
+        library.enable(id,true)
+        assertTrue(Library(context).books().all { it.enabled })
+        library.books().forEach { library.remove(it.id) }
+        assertTrue(library.books().isEmpty())
+    }
+
     @Test fun bundledDictionary() {
         val context = RuntimeEnvironment.getApplication()
         val dictionary = Dictionary.open(context)

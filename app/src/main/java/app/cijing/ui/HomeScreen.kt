@@ -48,6 +48,9 @@ import app.cijing.AppContainer
 import app.cijing.R
 import app.cijing.data.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import app.cijing.data.LangFilter
 import app.cijing.ui.theme.FlexaSpace
 import app.cijing.ui.theme.LocalFlexaColors
@@ -140,14 +143,17 @@ internal fun HomeScreen(
             IconButton44(R.drawable.ic_settings, stringResource(R.string.settings), onSettings)
         }
         SearchField(query, onQuery, onSubmit, focus)
-        Row(Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s24)) {
-            listOf(LangFilter.ALL to R.string.pair_both, LangFilter.EN to R.string.pair_en,
-                LangFilter.FR to R.string.pair_fr).forEach { (value, label) ->
+        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(FlexaSpace.radius)).background(colors.sunken).selectableGroup()) {
+            listOf(LangFilter.ALL to R.string.pair_both, LangFilter.FR to R.string.pair_fr,
+                LangFilter.EN to R.string.pair_en).forEach { (value, label) ->
                 val selected = filter == value
-                Column(Modifier.weight(1f).clickable { onFilter(value) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(label), color = if (selected) colors.accent else colors.secondary,
-                        style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 14.dp))
-                    Spacer(Modifier.fillMaxWidth().height(2.dp).background(if (selected) colors.accent else colors.sunken))
+                Box(Modifier.weight(1f).height(48.dp)
+                    .background(if (selected) colors.ink else colors.sunken)
+                    .selectable(selected, role = Role.RadioButton) { onFilter(value) },
+                    contentAlignment = Alignment.Center) {
+                    Text(stringResource(label), color = if (selected) colors.bg else colors.secondary,
+                        style = MaterialTheme.typography.labelLarge)
                 }
             }
         }

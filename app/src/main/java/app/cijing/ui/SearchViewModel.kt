@@ -18,11 +18,12 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.snapshotFlow
 
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SearchViewModel(private val app: AppContainer) : ViewModel() {
     var query by mutableStateOf("")
     var filter by mutableStateOf(LangFilter.entries.firstOrNull { it.name == app.settings.scopeName } ?: LangFilter.ALL)
@@ -45,7 +46,7 @@ class SearchViewModel(private val app: AppContainer) : ViewModel() {
             app.users.history().collect { rows -> history = rows.map { it.query } }
         }
         viewModelScope.launch {
-            combine(snapshotFlow { Triple(query, filter, app.dictionary.value) }, app.verbs) { request, verbs ->
+            combine(snapshotFlow { Triple(query, filter, app.dictionary.value) }, app.verbs, snapshotFlow { app.dictionary.value }.filter { it != null }.flatMapLatest { it!!.library!!.revision }) { request, verbs, _ ->
                 request to verbs
             }.collectLatest { (request, verbs) ->
                 val (text, pair, dict) = request

@@ -30,6 +30,9 @@ fun SettingsRoute(app: AppContainer, nav: NavHostController) {
     val activity = requireNotNull(androidx.activity.compose.LocalActivity.current)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle(stringResource(R.string.settings), onBack = { nav.popBackStack() })
+        Text("我的词典    ›", color = colors.accent, style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.fillMaxWidth().clickable { nav.navigate("library") }.padding(FlexaSpace.s16))
+        Hairline()
         Section(stringResource(R.string.appearance))
         ChoiceRow(
             options = listOf("system" to R.string.theme_system, "light" to R.string.theme_light, "dark" to R.string.theme_dark),
