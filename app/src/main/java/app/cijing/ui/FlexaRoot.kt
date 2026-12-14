@@ -115,6 +115,11 @@ fun FlexaRoot(app: AppContainer) {
                     popExitTransition = { fadeOut(tween(FlexaMotion.fast)) },
                 ) {
                     composable("home") { HomeRoute(app, nav) }
+                    composable("definition/{term}/{pair}/{source}/{head}") { item ->
+                        val args = requireNotNull(item.arguments)
+                        Definition(app, nav, args.getString("term").orEmpty(), args.getString("pair").orEmpty(),
+                            args.getString("source").orEmpty(), args.getString("head").orEmpty())
+                    }
                     composable("book") { WordbookRoute(app, nav) }
                     composable("review") { ReviewRoute(app, onSearch = { nav.openTab(Tabs.HOME) }) }
                     composable("conj-lookup") {

@@ -31,6 +31,7 @@ class SearchViewModel(private val app: AppContainer) : ViewModel() {
         filter = value
         app.settings.scopeName = value.name
     }
+    var completed by mutableStateOf<Pair<String, LangFilter>?>(null)
     var loading by mutableStateOf(false)
     var failed by mutableStateOf(false)
     var results by mutableStateOf<List<Hit>>(emptyList())
@@ -48,6 +49,7 @@ class SearchViewModel(private val app: AppContainer) : ViewModel() {
                 request to verbs
             }.collectLatest { (request, verbs) ->
                 val (text, pair, dict) = request
+                completed = null
                 results = emptyList()
                 failed = false
                 loading = text.isNotBlank()
@@ -55,7 +57,7 @@ class SearchViewModel(private val app: AppContainer) : ViewModel() {
                 delay(85)
                 try {
                     val rows = withContext(Dispatchers.IO) { dict.search(text, pair, verbs) }
-                    if (text == query && pair == filter) results = rows
+                    if (text == query && pair == filter) { results = rows; completed = text to pair }
                 } catch (e: android.database.sqlite.SQLiteException) {
                     failed = true
                 } finally {

@@ -30,9 +30,15 @@ data class Entry(
 sealed interface Hit {
     val score: Int
 
-    data class Word(val entry: Entry, override val score: Int, val traditionalFirst: Boolean, val lemma: String = "", val note: String = "") : Hit
+    data class Word(val entry: Entry, override val score: Int, val traditionalFirst: Boolean, val lemma: String = "", val note: String = "", val senses: List<Entry> = listOf(entry)) : Hit
     data class Verb(val conj: ConjHit, override val score: Int, val meanings: List<Entry> = emptyList(), val analyses: List<ConjHit> = listOf(conj)) : Hit
 }
+
+val Hit.head: String get() = when (this) {
+    is Hit.Verb -> conj.infinitive
+    is Hit.Word -> lemma.ifEmpty { entry.simp }
+}
+val Hit.source: Int get() = if (this is Hit.Word) entry.src else 2
 
 class Dictionary(private val db: SQLiteDatabase, private val reverse: List<String> = emptyList()) {
     private fun translations(src: Int, lemma: String): List<Entry> {
@@ -167,12 +173,28 @@ class Dictionary(private val db: SQLiteDatabase, private val reverse: List<Strin
                 translations(2, query).firstOrNull()?.let { direct += Hit.Word(it, 111, false, query) }
             }
         }
-        return (direct + words).sortedByDescending { it.score }.distinctBy {
-            when (it) {
-                is Hit.Word -> "w${it.entry.id}"
-                is Hit.Verb -> "v${it.conj.infinitive}"
+        val exact = direct.sortedByDescending { it.score }.map {
+            if (it is Hit.Word) it.copy(senses = translations(it.entry.src, it.lemma)) else it
+        }.distinctBy { it.source to it.head.lowercase() }
+        val suggestions = mutableListOf<Hit>()
+        for (src in 1..2) {
+            if (!allows(src)) continue
+            val prefix = "$src${foldLatin(query)}"
+            val pos = reverse.binarySearch { it.substringBefore('\t').compareTo(prefix) }
+            var i = if (pos < 0) -pos - 1 else pos + 1
+            var count = 0
+            while (i < reverse.size && count < 10 && reverse[i].startsWith(prefix)) {
+                val head = reverse[i++].substringAfter('\t').substringBefore(':')
+                val senses = translations(src, head)
+                if (senses.isEmpty()) continue
+                suggestions += Hit.Word(senses.first(), 80, false, head, senses = senses)
+                count++
             }
-        }.take(40)
+        }
+        val candidates = (exact + suggestions.sortedBy { foldLatin(it.head) }).distinctBy { it.source to it.head }
+        if (exact.isNotEmpty()) return candidates
+        val chinese = words.filter { it.score >= 92 }
+        return chinese + candidates
     }
 
     fun entry(id: Long): Entry? = query(

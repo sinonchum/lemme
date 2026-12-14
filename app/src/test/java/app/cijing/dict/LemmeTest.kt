@@ -24,6 +24,10 @@ class LemmeTest {
         assertTrue(heads("saw").containsAll(listOf("锯", "看见")))
         assertEquals("去", heads("went").first())
         assertEquals("孩子", heads("children").first())
+        assertTrue(results("repasser").first() is Hit.Verb)
+        assertFalse(results("repasser").any { it is Hit.Word && it.lemma.isBlank() })
+        assertTrue(results("rogu").any { it is Hit.Word && it.lemma == "rogue" })
+        assertEquals("rogue", (results("rogue").first() as Hit.Word).lemma)
         val allons = results("allons").first() as Hit.Verb
         assertEquals("aller", allons.conj.infinitive)
         assertEquals("去", allons.meanings.first().simp)

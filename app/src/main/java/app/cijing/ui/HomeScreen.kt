@@ -46,7 +46,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import app.cijing.AppContainer
 import app.cijing.R
-import app.cijing.data.Hit
+import app.cijing.data.*
+import androidx.compose.runtime.*
 import app.cijing.data.LangFilter
 import app.cijing.ui.theme.FlexaSpace
 import app.cijing.ui.theme.LocalFlexaColors
@@ -55,6 +56,22 @@ import app.cijing.ui.theme.LocalFlexaColors
 fun HomeRoute(app: AppContainer, nav: NavHostController) {
     val vm = homeViewModel(app)
     val context = LocalContext.current
+    var submitted by remember(vm.query, vm.filter) { mutableStateOf(false) }
+    fun open(hit: Hit) {
+        vm.submit()
+        if (hit is Hit.Word && hit.lemma.isBlank()) openEntry(nav, hit.entry.id)
+        else {
+            val key = if (hit.score == 80) hit.head else vm.query.trim()
+            nav.navigate("definition/${android.net.Uri.encode(key)}/${vm.filter.name}/${hit.source}/${android.net.Uri.encode(hit.head)}")
+        }
+    }
+    val ready = vm.completed == (vm.query to vm.filter)
+    LaunchedEffect(submitted, ready, vm.results) {
+        if (submitted && ready) {
+            submitted = false
+            vm.results.firstOrNull()?.let { open(it) }
+        }
+    }
     val pending by app.pending.collectAsStateWithLifecycle()
     LaunchedEffect(pending) {
         val text = pending ?: return@LaunchedEffect
@@ -77,20 +94,14 @@ fun HomeRoute(app: AppContainer, nav: NavHostController) {
         onFilter = vm::selectPair,
         loading = vm.loading,
         failed = vm.failed,
-        results = vm.results,
+        results = if (ready) vm.results else emptyList(),
         history = vm.history,
         clipboard = vm.clipboardText,
-        onSubmit = vm::submit,
+        onSubmit = { if (vm.query.isNotBlank()) submitted = true },
         onClipboard = vm::acceptClipboard,
         onDismissClipboard = { vm.clipboardText = null },
         onHistory = { vm.query = it; vm.submit() },
-        onWord = { hit ->
-            vm.submit()
-            when (hit) {
-                is Hit.Word -> openEntry(nav, hit.entry.id)
-                is Hit.Verb -> openVerb(nav, hit.conj.infinitive, hit.conj.bare)
-            }
-        },
+        onWord = ::open,
         onOcr = { nav.navigate("ocr") },
         onConjugate = { nav.navigate("conj-lookup") },
         onSettings = { nav.navigate("settings") },
@@ -184,13 +195,9 @@ internal fun HomeScreen(
             )
         } else {
             LazyColumn(Modifier.weight(1f)) {
-                items(results, key = { hit ->
-                    when (hit) {
-                        is Hit.Word -> "w${hit.entry.id}"
-                        is Hit.Verb -> "v${hit.conj.infinitive}:${hit.conj.bare}"
-                    }
-                }) { hit ->
-                    AnswerLine(hit, query.trim(), onWord)
+                items(results) { hit ->
+                    if (hit is Hit.Word && hit.lemma.isEmpty()) AnswerLine(hit, query.trim(), onWord)
+                    else Suggestion(hit, query.trim()) { onWord(hit) }
                 }
             }
         }
@@ -230,6 +237,8 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, onSubmit: () -
                 }
                 if (query.isNotEmpty()) {
                     IconButton44(R.drawable.ic_close, stringResource(R.string.clear)) { onQuery("") }
+                    Text("查询", style = MaterialTheme.typography.titleMedium, color = colors.accent,
+                        modifier = Modifier.clickable(onClick = onSubmit).padding(horizontal = 12.dp, vertical = 13.dp))
                 }
             }
         },
