@@ -73,7 +73,7 @@ fun LibraryRoute(library: Library, back: () -> Unit) {
                         Text(book.name,color=colors.ink)
                         Text((if(book.lang==1) "中英" else "中法")+" · ${book.count} 条",color=colors.secondary)
                     }
-                    Switch(book.enabled,{ on -> perform("") { library.enable(book.id,on) } },enabled=!busy)
+                    ClearSwitch(book.enabled,{ on -> perform("") { library.enable(book.id,on) } },enabled=!busy)
                     TextButton({ remove=book },enabled=!busy) { Text("移除") }
                 }
             }

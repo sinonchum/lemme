@@ -55,7 +55,7 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
     DisposableEffect(speaker) { onDispose { speaker.shutdown() } }
     Column(Modifier.fillMaxSize().background(colors.bg)) {
         ScreenTitle(term, onBack = { nav.popBackStack() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             if (hits == null) LinearProgressIndicator()
             if (hits?.isEmpty() == true) Text(stringResource(R.string.no_results), color = colors.secondary)
             for (hit in hits.orEmpty()) {
@@ -74,24 +74,41 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
                     }
                 }
                 if (!term.equals(hit.head, true)) Text("$term → ${hit.head}", color = colors.accent)
-                Text(if (article == null) "参考译义" else "常用释义", style = type.titleMedium, color = colors.ink, modifier = Modifier.padding(vertical = 12.dp))
-                hit.lines().ifEmpty { listOf(stringResource(R.string.missing_meaning)) }.forEachIndexed { index, line ->
-                    Text("${index + 1}    $line", color = colors.ink, style = type.bodyLarge, modifier = Modifier.padding(bottom = 10.dp))
-                }
-                if (hit is Hit.Verb) {
-                    for (analysis in hit.analyses.distinctBy { it.mood to it.tense }) {
-                        if (analysis.mood in listOf("ind", "cond", "subj", "imp", "part")) Text(tenseName(analysis.mood,analysis.tense), color = colors.secondary)
+                Spacer(Modifier.height(12.dp))
+                ReadingBlock(if (article == null) "参考译义" else "常用释义") {
+                    hit.lines().ifEmpty { listOf(stringResource(R.string.missing_meaning)) }.forEachIndexed { index, line ->
+                        if (index > 0) HorizontalDivider(color = colors.hairline)
+                        Row(Modifier.padding(vertical = 12.dp)) {
+                            Text("${index + 1}", Modifier.widthIn(min = 28.dp), color = colors.accent, style = type.titleMedium)
+                            Text(line, color = colors.ink, style = type.bodyLarge)
+                        }
                     }
-                    TextButton(onClick = { openVerb(nav, hit.head, hit.conj.bare) }) { Text("查看变位表 →", color = colors.accent) }
+                    if (hit is Hit.Word && hit.note.isNotBlank()) Text(hit.note, Modifier.padding(bottom = 12.dp), color = colors.secondary)
+                    if (hit is Hit.Verb) {
+                        HorizontalDivider(color = colors.hairline)
+                        for (analysis in hit.analyses.distinctBy { it.mood to it.tense }) {
+                            if (analysis.mood in listOf("ind", "cond", "subj", "imp", "part"))
+                                Text(tenseName(analysis.mood,analysis.tense), Modifier.padding(top = 8.dp), color = colors.secondary)
+                        }
+                        Text("查看变位表 →", Modifier.fillMaxWidth().clickable { openVerb(nav, hit.head, hit.conj.bare) }
+                            .padding(vertical = 15.dp), color = colors.accent, style = type.titleMedium)
+                    }
                 }
-                if (hit is Hit.Word && hit.note.isNotBlank()) Text(hit.note, color = colors.secondary)
-                article?.let { Text(it.credit, color = colors.secondary, style = type.labelSmall) }
                 if (article != null && article.examples.isNotEmpty()) {
-                    Text("搭配与例句", style = type.titleMedium, color = colors.ink, modifier = Modifier.padding(vertical = 16.dp))
-                    for (example in article.examples) Text(example, color = colors.ink, modifier = Modifier.padding(bottom = 12.dp))
+                    Spacer(Modifier.height(16.dp))
+                    ReadingBlock("搭配与例句") {
+                        article.examples.forEachIndexed { index, example ->
+                            if (index > 0) HorizontalDivider(color = colors.hairline)
+                            Column(Modifier.padding(vertical = 12.dp)) {
+                                Text(example.substringBefore("  "), color = colors.ink, style = type.bodyLarge)
+                                val translation = example.substringAfter("  ", "").trim()
+                                if (translation.isNotEmpty()) Text(translation, Modifier.padding(top = 5.dp), color = colors.secondary, style = type.bodyMedium)
+                            }
+                        }
+                    }
                 }
-                Spacer(Modifier.height(16.dp))
-                HorizontalDivider(color = colors.hairline)
+                article?.let { Text(it.credit, Modifier.padding(top = 12.dp), color = colors.secondary, style = type.labelMedium) }
+                Spacer(Modifier.height(20.dp))
             }
         }
     }

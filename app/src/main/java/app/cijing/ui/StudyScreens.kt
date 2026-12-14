@@ -3,6 +3,7 @@ package app.cijing.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -430,35 +431,27 @@ fun ConjugationRoute(verb: String, form: String, onBack: () -> Unit) {
         if (blocks.isEmpty()) return
         val pager = rememberPagerState(pageCount = { blocks.size })
         LaunchedEffect(mood) { pager.scrollToPage(blocks.indexOfFirst { it == matched }.coerceAtLeast(0)) }
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f)) { page ->
+        HorizontalPager(state = pager, verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth().weight(1f)) { page ->
             val block = blocks[page]
-            Column(Modifier.padding(horizontal = FlexaSpace.s24).fillMaxWidth()) {
-                Text(tenseName(block.mood, block.tense), color = colors.secondary, style = MaterialTheme.typography.labelMedium)
-                block.rows.filter { it.display.isNotBlank() }.forEach { row ->
-                    val (pronoun, written) = splitForm(row.display)
-                    val marked = form.isNotBlank() && row.bare.equals(form, ignoreCase = true) || formIsIrregular(verb, row.bare)
-                    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(pronoun, color = colors.tertiary, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(0.38f))
-                        Text(
-                            written,
-                            color = if (marked) colors.accent else colors.ink,
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.weight(0.62f),
-                        )
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
+                ReadingBlock(tenseName(block.mood, block.tense), "${page + 1} / ${blocks.size}") {
+                    block.rows.filter { it.display.isNotBlank() }.forEachIndexed { index, row ->
+                        val (pronoun, written) = splitForm(row.display)
+                        val marked = (form.isNotBlank() && row.bare.equals(form, true)) || formIsIrregular(verb, row.bare)
+                        if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
+                        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(pronoun, color = colors.secondary, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(0.33f))
+                            Text(written, color = if (marked) colors.accent else colors.ink,
+                                style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(0.67f))
+                        }
                     }
-                    Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
                 }
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(bottom = FlexaSpace.s16), horizontalArrangement = Arrangement.Center) {
-            repeat(blocks.size) { i ->
-                Box(
-                    Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(if (pager.currentPage == i) 8.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(if (pager.currentPage == i) colors.accent else colors.sunken),
-                )
+                if (blocks.size > 1) Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.Center) {
+                    repeat(blocks.size) { i ->
+                        Box(Modifier.padding(horizontal = 3.dp).size(6.dp).clip(CircleShape)
+                            .background(if (page == i) colors.accent else colors.hairline))
+                    }
+                }
             }
         }
     }

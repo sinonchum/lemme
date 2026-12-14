@@ -10,7 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -33,15 +38,13 @@ fun SettingsRoute(app: AppContainer, nav: NavHostController) {
         Text("我的词典    ›", color = colors.accent, style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.fillMaxWidth().clickable { nav.navigate("library") }.padding(FlexaSpace.s16))
         Hairline()
-        Section(stringResource(R.string.appearance))
-        ChoiceRow(
+        ChoiceRow(title = stringResource(R.string.appearance),
             options = listOf("system" to R.string.theme_system, "light" to R.string.theme_light, "dark" to R.string.theme_dark),
             selected = app.settings.theme.value,
             onSelect = app.settings::setTheme,
         )
         ToggleRow(stringResource(R.string.dynamic_color), stringResource(R.string.dynamic_color_hint), app.settings.dynamic.value, app.settings::setDynamic)
-        Section(stringResource(R.string.language))
-        ChoiceRow(
+        ChoiceRow(title = stringResource(R.string.language),
             options = listOf("zh" to R.string.lang_zh, "en" to R.string.lang_en),
             selected = app.settings.lang.value,
             onSelect = { value ->
@@ -85,30 +88,35 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun ChoiceRow(options: List<Pair<String, Int>>, selected: String, onSelect: (String) -> Unit) {
+private fun ChoiceRow(title: String, options: List<Pair<String, Int>>, selected: String, onSelect: (String) -> Unit) {
     val colors = LocalFlexaColors.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s8)) {
-        options.forEach { (value, label) ->
-            val on = value == selected
-            Text(
-                stringResource(label),
-                color = if (on) colors.accent else colors.ink,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clickable { onSelect(value) }.padding(horizontal = FlexaSpace.s8, vertical = FlexaSpace.s12),
-            )
+    var expanded by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().clickable { expanded = true }.padding(FlexaSpace.s16), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), color = colors.ink, style = MaterialTheme.typography.bodyLarge)
+        Box {
+            val current = options.firstOrNull { it.first == selected } ?: options.first()
+            Text(stringResource(current.second) + "   ▾", color = colors.ink, style = MaterialTheme.typography.titleMedium)
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = colors.card) {
+                options.forEach { (value, label) ->
+                    DropdownMenuItem(text = { Text(stringResource(label), color = colors.ink) },
+                        trailingIcon = { if (value == current.first) Text("✓", color = colors.ink) },
+                        onClick = { expanded = false; if (value != selected) onSelect(value) })
+                }
+            }
         }
     }
+    Hairline()
 }
 
 @Composable
 private fun ToggleRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val colors = LocalFlexaColors.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange).padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s12), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, color = colors.ink, style = MaterialTheme.typography.bodyLarge)
             Text(hint, color = colors.secondary, style = MaterialTheme.typography.bodySmall)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        ClearSwitch(checked, null)
     }
 }
 
