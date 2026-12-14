@@ -13,11 +13,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.cijing"
+        applicationId = "app.flexa.dictionary"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
     }
 
     buildTypes {
@@ -54,6 +54,14 @@ android {
     lint {
         abortOnError = false
     }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.isReturnDefaultValues = true
+        unitTests.all {
+            it.systemProperty("roborazzi.test.record", "true")
+        }
+    }
 }
 
 kotlin {
@@ -74,6 +82,7 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -83,4 +92,9 @@ dependencies {
     implementation(libs.mlkit.chinese)
 
     testImplementation(libs.junit)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.56.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.56.0")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

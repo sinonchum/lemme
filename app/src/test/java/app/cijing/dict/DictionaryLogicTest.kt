@@ -1,5 +1,6 @@
 package app.cijing.dict
 
+import app.cijing.ui.Tabs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +30,11 @@ class PinyinTest {
         assertEquals("lǜ", Pinyin.toToneMarks("lü4"))
         assertEquals("lǜ", Pinyin.toToneMarks("lv4"))
         assertEquals("nǚ", Pinyin.toToneMarks("nu:3"))
+        assertEquals(1, Pinyin.toneNumber("zhōng"))
+        assertEquals(2, Pinyin.toneNumber("guó"))
+        assertEquals(3, Pinyin.toneNumber("nǐ"))
+        assertEquals(4, Pinyin.toneNumber("lǜ"))
+        assertEquals(0, Pinyin.toneNumber("ma"))
         assertEquals("xuē", Pinyin.toToneMarks("xue1"))
         assertEquals("liú", Pinyin.toToneMarks("liu2"))
         assertEquals("huì", Pinyin.toToneMarks("hui4"))
@@ -184,6 +190,43 @@ class ConjugatorTest {
 
     private fun display(table: Conjugation, mood: String, tense: String, index: Int): String =
         table.blocks.first { it.mood == mood && it.tense == tense }.rows[index].display
+}
+
+class TabNavigationTest {
+    @Test
+    fun searchFromReviewReturnsHome() {
+        val afterReview = Tabs.reduce(listOf(Tabs.HOME), Tabs.REVIEW)
+        assertEquals(listOf(Tabs.HOME, Tabs.REVIEW), afterReview)
+        assertEquals(listOf(Tabs.HOME), Tabs.reduce(afterReview, Tabs.HOME))
+    }
+
+    @Test
+    fun everyTabPairAndBackFromEntry() {
+        val tabs = listOf(Tabs.HOME, Tabs.BOOK, Tabs.REVIEW)
+        for (from in tabs) {
+            for (to in tabs) {
+                val start = if (from == Tabs.HOME) listOf(Tabs.HOME) else listOf(Tabs.HOME, from)
+                val next = Tabs.reduce(start, to)
+                assertEquals(to, next.last())
+                assertTrue(next.count { it == to } == 1)
+                if (to == Tabs.HOME) assertEquals(listOf(Tabs.HOME), next)
+            }
+        }
+        val fromBook = Tabs.reduce(listOf(Tabs.HOME), Tabs.BOOK) + "entry/1"
+        assertEquals(Tabs.BOOK, fromBook.dropLast(1).last())
+        val back = fromBook.dropLast(1)
+        assertEquals(listOf(Tabs.HOME, Tabs.BOOK), back)
+    }
+
+    @Test
+    fun stepsFromReviewToHomeOnlyPop() {
+        assertEquals(listOf(Tabs.Step.PopToStart), Tabs.steps(Tabs.REVIEW, Tabs.HOME))
+        assertEquals(
+            listOf(Tabs.Step.PopToStart, Tabs.Step.Go(Tabs.BOOK)),
+            Tabs.steps(Tabs.REVIEW, Tabs.BOOK),
+        )
+        assertTrue(Tabs.steps(Tabs.REVIEW, Tabs.REVIEW).isEmpty())
+    }
 }
 
 class SrsTest {

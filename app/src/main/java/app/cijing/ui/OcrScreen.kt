@@ -35,8 +35,8 @@ import androidx.core.content.FileProvider
 import app.cijing.AppContainer
 import app.cijing.R
 import androidx.compose.ui.unit.dp
-import app.cijing.ui.theme.CijingSpace
-import app.cijing.ui.theme.LocalCijingColors
+import app.cijing.ui.theme.FlexaSpace
+import app.cijing.ui.theme.LocalFlexaColors
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.mlkit.vision.common.InputImage
@@ -54,7 +54,7 @@ import kotlin.coroutines.resumeWithException
 @Composable
 fun OcrRoute(app: AppContainer, onBack: () -> Unit, onText: (String) -> Unit) {
     val context = LocalContext.current
-    val colors = LocalCijingColors.current
+    val colors = LocalFlexaColors.current
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
     var tokens by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -115,26 +115,26 @@ fun OcrRoute(app: AppContainer, onBack: () -> Unit, onText: (String) -> Unit) {
             stringResource(R.string.ocr_tradeoff),
             color = colors.secondary,
             style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s8),
+            modifier = Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8),
         )
         preview?.let { bitmap ->
             Image(
                 bitmap = bitmap.asImageBitmap(),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp).padding(horizontal = CijingSpace.s16),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp).padding(horizontal = FlexaSpace.s16),
             )
         }
         if (message != null) {
-            Text(message.orEmpty(), color = colors.secondary, modifier = Modifier.padding(CijingSpace.s16))
+            Text(message.orEmpty(), color = colors.secondary, modifier = Modifier.padding(FlexaSpace.s16))
         }
-        FlowRow(Modifier.padding(CijingSpace.s16)) {
+        FlowRow(Modifier.padding(FlexaSpace.s16)) {
             tokens.forEach { token ->
                 Text(
                     token,
                     color = colors.ink,
                     style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.clickable { onText(token) }.padding(horizontal = CijingSpace.s8, vertical = CijingSpace.s8),
+                    modifier = Modifier.clickable { onText(token) }.padding(horizontal = FlexaSpace.s8, vertical = FlexaSpace.s8),
                 )
             }
         }
@@ -143,10 +143,10 @@ fun OcrRoute(app: AppContainer, onBack: () -> Unit, onText: (String) -> Unit) {
 
 @Composable
 private fun RowActions(left: String, right: String, onLeft: () -> Unit, onRight: () -> Unit) {
-    val colors = LocalCijingColors.current
-    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = CijingSpace.s16)) {
-        Text(left, color = colors.accent, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onLeft).padding(end = CijingSpace.s24, top = CijingSpace.s8, bottom = CijingSpace.s8))
-        Text(right, color = colors.accent, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onRight).padding(vertical = CijingSpace.s8))
+    val colors = LocalFlexaColors.current
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s16)) {
+        Text(left, color = colors.accent, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onLeft).padding(end = FlexaSpace.s24, top = FlexaSpace.s8, bottom = FlexaSpace.s8))
+        Text(right, color = colors.accent, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onRight).padding(vertical = FlexaSpace.s8))
     }
 }
 

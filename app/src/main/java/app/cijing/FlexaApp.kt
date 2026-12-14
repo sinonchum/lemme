@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class CijingApp : Application() {
+class FlexaApp : Application() {
     lateinit var container: AppContainer
         private set
 
@@ -26,16 +26,33 @@ class CijingApp : Application() {
 }
 
 class SettingsStore(context: Context) {
-    private val prefs: SharedPreferences = context.getSharedPreferences("cijing", Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences = context.getSharedPreferences("flexa", Context.MODE_PRIVATE)
     val lang = mutableStateOf(prefs.getString(KEY_LANG, "zh") ?: "zh")
     val theme = mutableStateOf(prefs.getString(KEY_THEME, "system") ?: "system")
     val dynamic = mutableStateOf(prefs.getBoolean(KEY_DYNAMIC, false))
     val clipboard = mutableStateOf(prefs.getBoolean(KEY_CLIP, false))
+    val streak = mutableStateOf(prefs.getInt(KEY_STREAK, 0))
 
     fun setLang(value: String) = edit { putString(KEY_LANG, value) }.also { lang.value = value }
     fun setTheme(value: String) = edit { putString(KEY_THEME, value) }.also { theme.value = value }
     fun setDynamic(value: Boolean) = edit { putBoolean(KEY_DYNAMIC, value) }.also { dynamic.value = value }
     fun setClipboard(value: Boolean) = edit { putBoolean(KEY_CLIP, value) }.also { clipboard.value = value }
+
+    fun noteReview(now: Long = System.currentTimeMillis()) {
+        val today = now / 86_400_000L
+        val last = prefs.getLong(KEY_STREAK_DAY, Long.MIN_VALUE)
+        val current = prefs.getInt(KEY_STREAK, 0)
+        val next = when {
+            last == today -> current.coerceAtLeast(1)
+            last == today - 1 -> current + 1
+            else -> 1
+        }
+        edit {
+            putLong(KEY_STREAK_DAY, today)
+            putInt(KEY_STREAK, next)
+        }
+        streak.value = next
+    }
 
     private fun edit(block: SharedPreferences.Editor.() -> Unit) {
         prefs.edit().apply(block).apply()
@@ -46,6 +63,8 @@ class SettingsStore(context: Context) {
         const val KEY_THEME = "theme"
         const val KEY_DYNAMIC = "dynamic"
         const val KEY_CLIP = "clip"
+        const val KEY_STREAK = "streak"
+        const val KEY_STREAK_DAY = "streak_day"
     }
 }
 

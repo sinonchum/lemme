@@ -1,8 +1,10 @@
-# 词径 Cijing
+# Flexa
 
 Offline dictionary for Chinese–English, Chinese–French, and a smaller English–French set. Search, pinyin, French conjugation, example sentences, on-device speech, a wordbook with simple spaced repetition, text-selection lookup, and photo lookup. Nothing in the dictionary itself needs a network.
 
 界面默认中文，可在设置里换成 English。
+
+安装包 id 是 `app.flexa.dictionary`（2.0.0）。Kotlin 包名仍是 `app.cijing`，所以这个版本会装成新应用，不会覆盖以前的 `app.cijing`。
 
 ## Build the app
 
@@ -34,7 +36,7 @@ Measured with this tree:
 | `dict.db.gz` in the repo | 25,708,613 bytes (24.5 MiB) |
 | SQLite stored inside the APK | 27,670,258 bytes deflated |
 | Debug APK | 43.5 MB |
-| Release APK (R8, resource shrinking, debug key) | 27.9 MB |
+| Release APK (R8, resource shrinking, debug key) | 27,891,747 bytes (26.6 MiB) |
 
 Counts: CC-CEDICT 125,589, CFDICT 56,299, English–French short phrases 1,699, example sentences 58,938, French infinitives indexed for conjugation 3,816.
 
@@ -107,7 +109,7 @@ export ANDROID_HOME="$HOME/android-sdk"
 
 调试包路径：`app/build/outputs/apk/debug/app-debug.apk`。
 
-`minSdk` 26，`targetSdk` 37（Android 17）。`compileSdk` 为 37.2，因为当前 Jetpack Compose 要求这个平台。Release 打开 R8 与资源压缩，并用 debug 证书签名，这样没有私有密钥也能打出 release 包。
+`minSdk` 26，`targetSdk` 37（Android 17）。`compileSdk` 为 37.2，因为当前 Jetpack Compose 要求这个平台。Release 打开 R8 与资源压缩，并用 debug 证书签名，这样没有私有密钥也能打出 release 包。安装包 id 是 `app.flexa.dictionary`。
 
 预构建数据库在 `app/src/main/assets/dict.db.gz`。平常执行 `assembleDebug` 不会重新下载词典。
 
@@ -121,7 +123,7 @@ AGP 打包时会解开 `*.gz`，再由 APK 的 zip 压缩 SQLite。运行时资�
 | 仓库里的 `dict.db.gz` | 25,708,613 字节（24.5 MiB） |
 | APK 内压缩后的 SQLite | 27,670,258 字节 |
 | Debug APK | 43.5 MB |
-| Release APK（R8、资源压缩、debug 签名） | 27.9 MB |
+| Release APK（R8、资源压缩、debug 签名） | 27,891,747 字节（26.6 MiB） |
 
 条目：CC-CEDICT 125,589，CFDICT 56,299，英法短译 1,699，例句 58,938，纳入变位索引的法语不定式 3,816。
 

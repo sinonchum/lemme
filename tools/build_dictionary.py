@@ -235,8 +235,8 @@ def save_headers() -> None:
 
 
 def write_notice(counts: dict[str, int]) -> None:
-    text = f"""词径词典数据说明
-Cijing dictionary data notice
+    text = f"""Flexa词典数据说明
+Flexa dictionary data notice
 
 本应用内的词典数据库是对下列公开许可作品的改编汇编（结构化、检索键、例句节选）。
 The bundled database is an adapted compilation of the works below (schema, search keys, and a short-sentence subset).

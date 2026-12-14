@@ -12,8 +12,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
-import app.cijing.ui.CijingRoot
-import app.cijing.ui.theme.CijingTheme
+import app.cijing.ui.FlexaRoot
+import app.cijing.ui.theme.FlexaTheme
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -37,13 +37,13 @@ class MainActivity : ComponentActivity() {
     private fun consume(intent: Intent?) {
         val text = intent?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.trim()
         if (!text.isNullOrEmpty()) {
-            (application as CijingApp).container.pending.value = text
+            (application as FlexaApp).container.pending.value = text
         }
     }
 }
 
 fun wrapLocale(base: Context): Context {
-    val lang = base.getSharedPreferences("cijing", Context.MODE_PRIVATE).getString("lang", "zh") ?: "zh"
+    val lang = base.getSharedPreferences("flexa", Context.MODE_PRIVATE).getString("lang", "zh") ?: "zh"
     val locale = if (lang == "en") Locale.ENGLISH else Locale.SIMPLIFIED_CHINESE
     val config = Configuration(base.resources.configuration)
     config.setLocale(locale)
@@ -52,7 +52,7 @@ fun wrapLocale(base: Context): Context {
 
 @Composable
 private fun AppContent() {
-    val app = (androidx.compose.ui.platform.LocalContext.current.applicationContext as CijingApp).container
+    val app = (androidx.compose.ui.platform.LocalContext.current.applicationContext as FlexaApp).container
     val theme = app.settings.theme.value
     val dark = when (theme) {
         "dark" -> true
@@ -68,7 +68,7 @@ private fun AppContent() {
             controller.isAppearanceLightNavigationBars = !dark
         }
     }
-    CijingTheme(dark = dark, dynamicAccent = app.settings.dynamic.value) {
-        CijingRoot(app)
+    FlexaTheme(dark = dark, dynamicAccent = app.settings.dynamic.value) {
+        FlexaRoot(app)
     }
 }

@@ -35,8 +35,8 @@ import app.cijing.data.Entry
 import app.cijing.dict.verbsInGloss
 import app.cijing.speech.Speaker
 import app.cijing.speech.localeFor
-import app.cijing.ui.theme.CijingSpace
-import app.cijing.ui.theme.LocalCijingColors
+import app.cijing.ui.theme.FlexaSpace
+import app.cijing.ui.theme.LocalFlexaColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,7 +80,7 @@ fun DetailRoute(app: AppContainer, id: Long, nav: NavHostController) {
 }
 
 @Composable
-private fun DetailBody(
+internal fun DetailBody(
     entry: Entry,
     examples: List<Pair<String, String>>,
     saved: Boolean,
@@ -89,27 +89,33 @@ private fun DetailBody(
     onToggle: () -> Unit,
     onVerb: (String) -> Unit,
 ) {
-    val colors = LocalCijingColors.current
+    val colors = LocalFlexaColors.current
     val context = LocalContext.current
     val speaker = remember { Speaker(context) }
     var note by remember { mutableStateOf<String?>(null) }
     val missing = stringResource(R.string.voice_missing)
     val copied = stringResource(R.string.copied)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenTitle(stringResource(directionLabel(entry.src)), onBack = onBack)
-        Column(Modifier.padding(horizontal = CijingSpace.s16)) {
-            Text(entry.simp, style = MaterialTheme.typography.displaySmall, color = colors.ink)
+        ScreenTitle(stringResource(R.string.entry), onBack = onBack)
+        Column(Modifier.padding(horizontal = FlexaSpace.s16)) {
+            LangChipRow(entry.src)
+            Text(
+                entry.simp,
+                style = MaterialTheme.typography.displaySmall,
+                color = colors.ink,
+                modifier = Modifier.padding(top = FlexaSpace.s8),
+            )
             if (!entry.trad.isNullOrBlank() && entry.trad != entry.simp) {
                 Text(
                     entry.trad,
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.secondary,
-                    modifier = Modifier.padding(top = CijingSpace.s4),
+                    modifier = Modifier.padding(top = FlexaSpace.s4),
                 )
             }
             if (!entry.pinyin.isNullOrBlank()) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = CijingSpace.s4)) {
-                    Text(entry.pinyin, style = MaterialTheme.typography.bodyLarge, color = colors.secondary, modifier = Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = FlexaSpace.s8)) {
+                    TonePinyin(entry.pinyin, MaterialTheme.typography.titleMedium, Modifier.weight(1f))
                     IconButton(onClick = { speaker.speak(entry.simp, localeFor(entry.src)) { note = missing } }) {
                         Icon(painterResource(R.drawable.ic_speaker), contentDescription = stringResource(R.string.speak), tint = colors.ink)
                     }
@@ -119,12 +125,12 @@ private fun DetailBody(
                     Icon(painterResource(R.drawable.ic_speaker), contentDescription = stringResource(R.string.speak), tint = colors.ink)
                 }
             }
-            Row(Modifier.padding(vertical = CijingSpace.s8)) {
+            Row(Modifier.padding(vertical = FlexaSpace.s8)) {
                 Text(
                     if (saved) stringResource(R.string.saved) else stringResource(R.string.save),
                     color = if (saved) colors.accent else colors.ink,
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(end = CijingSpace.s16).clickable(onClick = onToggle),
+                    modifier = Modifier.padding(end = FlexaSpace.s16).clickable(onClick = onToggle),
                 )
                 Text(
                     stringResource(R.string.copy),
@@ -145,14 +151,14 @@ private fun DetailBody(
         }
         Hairline()
         SelectionContainer {
-            Column(Modifier.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s16)) {
+            Column(Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s16)) {
                 entry.gloss.lineSequence().filter { it.isNotBlank() }.forEachIndexed { index, sense ->
-                    Row(Modifier.padding(bottom = CijingSpace.s12)) {
+                    Row(Modifier.padding(bottom = FlexaSpace.s12)) {
                         Text(
                             "${index + 1}",
                             color = colors.tertiary,
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(end = CijingSpace.s12),
+                            modifier = Modifier.padding(end = FlexaSpace.s12),
                         )
                         Text(sense, color = colors.ink, style = MaterialTheme.typography.bodyLarge)
                     }
@@ -164,10 +170,10 @@ private fun DetailBody(
                 stringResource(R.string.examples),
                 color = colors.secondary,
                 style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s8),
+                modifier = Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8),
             )
             examples.forEach { (source, target) ->
-                Column(Modifier.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s8)) {
+                Column(Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(source, color = colors.ink, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         IconButton(onClick = { speaker.speak(source, localeFor(entry.src)) { note = missing } }) {
@@ -183,7 +189,7 @@ private fun DetailBody(
                 stringResource(R.string.conjugation),
                 color = colors.secondary,
                 style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s8),
+                modifier = Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8),
             )
             verbs.forEach { verb ->
                 Text(
@@ -193,7 +199,7 @@ private fun DetailBody(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onVerb(verb) }
-                        .padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s12),
+                        .padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s12),
                 )
             }
         }
@@ -201,5 +207,5 @@ private fun DetailBody(
 }
 
 private fun copyText(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("cijing", text))
+    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("flexa", text))
 }

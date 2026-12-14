@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Cijing</string>
+    <string name="app_name">Flexa</string>
     <string name="preparing">Preparing the offline dictionary</string>
     <string name="prepare_failed">The dictionary could not be opened</string>
     <string name="tab_search">Search</string>
@@ -9,6 +9,7 @@
     <string name="back">Back</string>
     <string name="settings">Settings</string>
     <string name="ocr">Camera lookup</string>
+    <string name="tagline">中文 · English · français</string>
     <string name="search_hint">Characters, pinyin, English, français</string>
     <string name="clear">Clear</string>
     <string name="search_empty">Type characters, pinyin, English, or French. Tones are optional.</string>
@@ -37,9 +38,17 @@
     <string name="examples">Examples</string>
     <string name="conjugation">Conjugation</string>
     <string name="book_empty">No saved words yet. Save an entry to start.</string>
-    <string name="book_count">%1$d words</string>
+    <plurals name="book_count">
+        <item quantity="one">%d word</item>
+        <item quantity="other">%d words</item>
+    </plurals>
     <string name="remove">Remove</string>
-    <string name="review_empty">Nothing is due.</string>
+    <string name="review_empty">Nothing is due</string>
+    <string name="review_streak">Streak</string>
+    <string name="review_saved">Saved</string>
+    <string name="review_next">Next review (days)</string>
+    <string name="review_next_none">—</string>
+    <string name="review_cta">Search and save a word</string>
     <string name="review_progress">%1$d / %2$d</string>
     <string name="reveal">Show meaning</string>
     <string name="grade_again">Again</string>
@@ -84,6 +93,7 @@
     <string name="clipboard_lookup">Clipboard lookup</string>
     <string name="clipboard_hint">When you return, a short clipboard string can be offered on the search screen. Off by default.</string>
     <string name="ocr_note">Camera lookup uses the Chinese recognizer from Google Play services and needs a network connection the first time. The dictionary itself stays offline.</string>
+    <string name="about_flexa">Flexa · offline dictionary</string>
     <string name="licenses">Data licenses</string>
     <string name="take_photo">Camera</string>
     <string name="pick_image">Photos</string>

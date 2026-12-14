@@ -21,12 +21,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import app.cijing.AppContainer
 import app.cijing.R
-import app.cijing.ui.theme.CijingSpace
-import app.cijing.ui.theme.LocalCijingColors
+import app.cijing.ui.theme.FlexaSpace
+import app.cijing.ui.theme.LocalFlexaColors
 
 @Composable
 fun SettingsRoute(app: AppContainer, nav: NavHostController) {
-    val colors = LocalCijingColors.current
+    val colors = LocalFlexaColors.current
     val activity = LocalContext.current as ComponentActivity
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle(stringResource(R.string.settings), onBack = { nav.popBackStack() })
@@ -52,14 +52,20 @@ fun SettingsRoute(app: AppContainer, nav: NavHostController) {
             stringResource(R.string.ocr_note),
             color = colors.secondary,
             style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s8),
+            modifier = Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8),
         )
         Hairline()
+        Text(
+            stringResource(R.string.about_flexa),
+            color = colors.ink,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s16),
+        )
         Text(
             stringResource(R.string.licenses),
             color = colors.ink,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth().clickable { nav.navigate("licenses") }.padding(CijingSpace.s16),
+            modifier = Modifier.fillMaxWidth().clickable { nav.navigate("licenses") }.padding(FlexaSpace.s16),
         )
         Hairline()
     }
@@ -69,23 +75,23 @@ fun SettingsRoute(app: AppContainer, nav: NavHostController) {
 private fun Section(title: String) {
     Text(
         title,
-        color = LocalCijingColors.current.secondary,
+        color = LocalFlexaColors.current.secondary,
         style = MaterialTheme.typography.labelMedium,
-        modifier = Modifier.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s12),
+        modifier = Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s12),
     )
 }
 
 @Composable
 private fun ChoiceRow(options: List<Pair<String, Int>>, selected: String, onSelect: (String) -> Unit) {
-    val colors = LocalCijingColors.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = CijingSpace.s8)) {
+    val colors = LocalFlexaColors.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s8)) {
         options.forEach { (value, label) ->
             val on = value == selected
             Text(
                 stringResource(label),
                 color = if (on) colors.accent else colors.ink,
                 style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clickable { onSelect(value) }.padding(horizontal = CijingSpace.s8, vertical = CijingSpace.s12),
+                modifier = Modifier.clickable { onSelect(value) }.padding(horizontal = FlexaSpace.s8, vertical = FlexaSpace.s12),
             )
         }
     }
@@ -93,8 +99,8 @@ private fun ChoiceRow(options: List<Pair<String, Int>>, selected: String, onSele
 
 @Composable
 private fun ToggleRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    val colors = LocalCijingColors.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s8), verticalAlignment = Alignment.CenterVertically) {
+    val colors = LocalFlexaColors.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, color = colors.ink, style = MaterialTheme.typography.bodyLarge)
             Text(hint, color = colors.secondary, style = MaterialTheme.typography.bodySmall)
@@ -113,9 +119,9 @@ fun LicensesRoute(onBack: () -> Unit) {
         ScreenTitle(stringResource(R.string.licenses), onBack = onBack)
         Text(
             notice,
-            color = LocalCijingColors.current.ink,
+            color = LocalFlexaColors.current.ink,
             style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(CijingSpace.s16),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(FlexaSpace.s16),
         )
     }
 }

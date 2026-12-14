@@ -32,7 +32,7 @@ class Speaker(context: Context) {
             main.post(onMissing)
             return
         }
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "cijing")
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "flexa")
     }
 
     fun shutdown() {

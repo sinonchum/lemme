@@ -4,7 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M32,40h44v6h-44z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M32,52h32v6h-32z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M32,64h38v6h-38z" />
+    <!-- Geometric F. Safe zone is the center 66dp. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,30h10v48h-10z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,30h40v10h-40z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,50h28v10h-28z" />
 </vector>

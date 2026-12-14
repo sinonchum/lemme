@@ -1,6 +1,7 @@
 package app.cijing.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,8 +48,8 @@ import app.cijing.AppContainer
 import app.cijing.R
 import app.cijing.data.Hit
 import app.cijing.data.LangFilter
-import app.cijing.ui.theme.CijingSpace
-import app.cijing.ui.theme.LocalCijingColors
+import app.cijing.ui.theme.FlexaSpace
+import app.cijing.ui.theme.LocalFlexaColors
 @Composable
 fun HomeRoute(app: AppContainer, nav: NavHostController) {
     val vm = homeViewModel(app)
@@ -93,7 +94,7 @@ fun HomeRoute(app: AppContainer, nav: NavHostController) {
 }
 
 @Composable
-private fun HomeScreen(
+internal fun HomeScreen(
     query: String,
     onQuery: (String) -> Unit,
     filter: LangFilter,
@@ -109,15 +110,21 @@ private fun HomeScreen(
     onOcr: () -> Unit,
     onSettings: () -> Unit,
 ) {
-    val colors = LocalCijingColors.current
+    val colors = LocalFlexaColors.current
     val focus = androidx.compose.runtime.remember { FocusRequester() }
     Column(Modifier.fillMaxSize().background(colors.bg)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = CijingSpace.s16, end = CijingSpace.s4, top = CijingSpace.s8),
+            Modifier.fillMaxWidth().padding(start = FlexaSpace.s16, end = FlexaSpace.s4, top = FlexaSpace.s12),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = colors.ink)
-            Spacer(Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = colors.ink)
+                Text(
+                    stringResource(R.string.tagline),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.secondary,
+                )
+            }
             IconButton(onClick = onOcr) {
                 Icon(painterResource(R.drawable.ic_camera), contentDescription = stringResource(R.string.ocr), tint = colors.ink)
             }
@@ -135,15 +142,16 @@ private fun HomeScreen(
             keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s8)
+                .padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s12)
                 .focusRequester(focus)
-                .height(48.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .height(52.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .border(1.dp, colors.hairline, RoundedCornerShape(10.dp))
                 .background(colors.sunken),
             decorationBox = { inner ->
-                Row(Modifier.fillMaxSize().padding(horizontal = CijingSpace.s16), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxSize().padding(horizontal = FlexaSpace.s16), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = colors.tertiary, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(CijingSpace.s8))
+                    Spacer(Modifier.width(FlexaSpace.s8))
                     Box(Modifier.weight(1f)) {
                         if (query.isEmpty()) {
                             Text(stringResource(R.string.search_hint), color = colors.tertiary, style = MaterialTheme.typography.bodyLarge)
@@ -161,7 +169,7 @@ private fun HomeScreen(
         FilterRow(filter, onFilter)
         if (!clipboard.isNullOrBlank()) {
             Row(
-                Modifier.fillMaxWidth().clickable(onClick = onClipboard).padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s12),
+                Modifier.fillMaxWidth().clickable(onClick = onClipboard).padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.clipboard), color = colors.secondary, style = MaterialTheme.typography.labelMedium)
@@ -171,7 +179,7 @@ private fun HomeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(horizontal = CijingSpace.s12),
+                    modifier = Modifier.weight(1f).padding(horizontal = FlexaSpace.s12),
                 )
                 Text(stringResource(R.string.dismiss), color = colors.secondary, modifier = Modifier.clickable(onClick = onDismissClipboard))
             }
@@ -179,13 +187,33 @@ private fun HomeScreen(
         }
         if (query.isBlank()) {
             if (history.isEmpty()) {
-                EmptyText(stringResource(R.string.search_empty))
+                Text(
+                    stringResource(R.string.search_empty),
+                    color = colors.secondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = FlexaSpace.s16),
+                )
+                Row(Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s16)) {
+                    listOf("中国", "hello", "aller").forEach { sample ->
+                        Text(
+                            sample,
+                            color = colors.ink,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier
+                                .padding(end = FlexaSpace.s8)
+                                .clip(RoundedCornerShape(8.dp))
+                                .border(1.dp, colors.hairline, RoundedCornerShape(8.dp))
+                                .clickable { onHistory(sample) }
+                                .padding(horizontal = FlexaSpace.s12, vertical = FlexaSpace.s8),
+                        )
+                    }
+                }
             } else {
                 Text(
                     stringResource(R.string.recent),
                     color = colors.secondary,
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s8),
+                    modifier = Modifier.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8),
                 )
                 LazyColumn {
                     items(history, key = { it }) { item ->
@@ -193,7 +221,7 @@ private fun HomeScreen(
                             item,
                             color = colors.ink,
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.fillMaxWidth().clickable { onHistory(item) }.padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s12),
+                            modifier = Modifier.fillMaxWidth().clickable { onHistory(item) }.padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s12),
                         )
                         Hairline()
                     }
@@ -213,7 +241,6 @@ private fun HomeScreen(
                         is Hit.Word -> WordRow(hit, Modifier.clickable { onWord(hit) })
                         is Hit.Verb -> VerbRow(hit, Modifier.clickable { onWord(hit) })
                     }
-                    Hairline()
                 }
             }
         }
@@ -222,8 +249,8 @@ private fun HomeScreen(
 
 @Composable
 private fun FilterRow(filter: LangFilter, onFilter: (LangFilter) -> Unit) {
-    val colors = LocalCijingColors.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = CijingSpace.s8)) {
+    val colors = LocalFlexaColors.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s8)) {
         listOf(
             LangFilter.ALL to R.string.filter_all,
             LangFilter.ZH to R.string.filter_zh,
@@ -232,7 +259,7 @@ private fun FilterRow(filter: LangFilter, onFilter: (LangFilter) -> Unit) {
         ).forEach { (value, label) ->
             val selected = filter == value
             Column(
-                Modifier.clickable { onFilter(value) }.padding(horizontal = CijingSpace.s8, vertical = CijingSpace.s8),
+                Modifier.clickable { onFilter(value) }.padding(horizontal = FlexaSpace.s8, vertical = FlexaSpace.s8),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -241,7 +268,7 @@ private fun FilterRow(filter: LangFilter, onFilter: (LangFilter) -> Unit) {
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Box(
-                    Modifier.padding(top = CijingSpace.s4).height(2.dp).width(24.dp).background(if (selected) colors.accent else colors.bg),
+                    Modifier.padding(top = FlexaSpace.s4).height(2.dp).width(24.dp).background(if (selected) colors.accent else colors.bg),
                 )
             }
         }
@@ -250,18 +277,27 @@ private fun FilterRow(filter: LangFilter, onFilter: (LangFilter) -> Unit) {
 
 @Composable
 private fun WordRow(hit: Hit.Word, modifier: Modifier) {
-    val colors = LocalCijingColors.current
+    val colors = LocalFlexaColors.current
     val entry = hit.entry
     val primary = if (hit.traditionalFirst && entry.trad != null) entry.trad else entry.simp
     val secondary = if (primary == entry.simp) entry.trad else entry.simp
-    Column(modifier.fillMaxWidth().padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s12)) {
+    Column(
+        modifier
+            .padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, colors.hairline, RoundedCornerShape(12.dp))
+            .padding(FlexaSpace.s16),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(primary, style = MaterialTheme.typography.titleLarge, color = colors.ink, modifier = Modifier.weight(1f))
-            Text(stringResource(directionLabel(entry.src)), style = MaterialTheme.typography.labelMedium, color = colors.tertiary)
+            LangChipRow(entry.src)
         }
-        val reading = listOfNotNull(secondary?.takeIf { it != primary }, entry.pinyin).joinToString("  ")
-        if (reading.isNotBlank()) {
-            Text(reading, style = MaterialTheme.typography.bodyMedium, color = colors.secondary, modifier = Modifier.padding(top = 2.dp))
+        if (!secondary.isNullOrBlank() && secondary != primary) {
+            Text(secondary, style = MaterialTheme.typography.bodyMedium, color = colors.secondary, modifier = Modifier.padding(top = 2.dp))
+        }
+        if (!entry.pinyin.isNullOrBlank()) {
+            TonePinyin(entry.pinyin, MaterialTheme.typography.bodyMedium, Modifier.padding(top = 2.dp))
         }
         val sense = entry.gloss.lineSequence().firstOrNull().orEmpty()
         if (sense.isNotBlank()) {
@@ -271,7 +307,7 @@ private fun WordRow(hit: Hit.Word, modifier: Modifier) {
                 color = colors.ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = CijingSpace.s4),
+                modifier = Modifier.padding(top = FlexaSpace.s4),
             )
         }
     }
@@ -279,9 +315,19 @@ private fun WordRow(hit: Hit.Word, modifier: Modifier) {
 
 @Composable
 private fun VerbRow(hit: Hit.Verb, modifier: Modifier) {
-    val colors = LocalCijingColors.current
-    Column(modifier.fillMaxWidth().padding(horizontal = CijingSpace.s16, vertical = CijingSpace.s12)) {
-        Text(hit.conj.infinitive, style = MaterialTheme.typography.titleLarge, color = colors.ink)
+    val colors = LocalFlexaColors.current
+    Column(
+        modifier
+            .padding(horizontal = FlexaSpace.s16, vertical = FlexaSpace.s8)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, colors.hairline, RoundedCornerShape(12.dp))
+            .padding(FlexaSpace.s16),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(hit.conj.infinitive, style = MaterialTheme.typography.titleLarge, color = colors.ink, modifier = Modifier.weight(1f))
+            LangChip("fr")
+        }
         val form = if (hit.conj.bare.equals(hit.conj.infinitive, ignoreCase = true)) {
             stringResource(R.string.verb_infinitive)
         } else {

@@ -83,6 +83,18 @@ object Pinyin {
         return key.syllables.mapIndexed { index, syllable -> pretty(syllable, key.tones[index]) }.joinToString(" ")
     }
 
+    fun toneNumber(markedSyllable: String): Int {
+        for (ch in markedSyllable) {
+            when (ch) {
+                'ā', 'ē', 'ī', 'ō', 'ū', 'ǖ', 'Ā', 'Ē', 'Ī', 'Ō', 'Ū', 'Ǖ' -> return 1
+                'á', 'é', 'í', 'ó', 'ú', 'ǘ', 'Á', 'É', 'Í', 'Ó', 'Ú', 'Ǘ' -> return 2
+                'ǎ', 'ě', 'ǐ', 'ǒ', 'ǔ', 'ǚ', 'Ǎ', 'Ě', 'Ǐ', 'Ǒ', 'Ǔ', 'Ǚ' -> return 3
+                'à', 'è', 'ì', 'ò', 'ù', 'ǜ', 'À', 'È', 'Ì', 'Ò', 'Ù', 'Ǜ' -> return 4
+            }
+        }
+        return 0
+    }
+
     fun splitSyllables(plain: String): List<String>? {
         if (plain.isEmpty()) return null
         val out = ArrayList<String>()

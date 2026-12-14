@@ -30,7 +30,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -39,18 +43,18 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.cijing.AppContainer
-import app.cijing.CijingApp
+import app.cijing.FlexaApp
 import app.cijing.R
-import app.cijing.ui.theme.CijingMotion
-import app.cijing.ui.theme.CijingSpace
-import app.cijing.ui.theme.LocalCijingColors
+import app.cijing.ui.theme.FlexaMotion
+import app.cijing.ui.theme.FlexaSpace
+import app.cijing.ui.theme.LocalFlexaColors
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 
 @Composable
-fun CijingRoot(app: AppContainer) {
-    val colors = LocalCijingColors.current
+fun FlexaRoot(app: AppContainer) {
+    val colors = LocalFlexaColors.current
     if (!app.ready.value) {
         Box(Modifier.fillMaxSize().background(colors.bg), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -59,11 +63,11 @@ fun CijingRoot(app: AppContainer) {
                     Text(
                         stringResource(R.string.preparing),
                         color = colors.secondary,
-                        modifier = Modifier.padding(top = CijingSpace.s16),
+                        modifier = Modifier.padding(top = FlexaSpace.s16),
                     )
                 } else {
                     Text(stringResource(R.string.prepare_failed), color = colors.ink)
-                    Text(app.error.value.orEmpty(), color = colors.secondary, modifier = Modifier.padding(top = CijingSpace.s8))
+                    Text(app.error.value.orEmpty(), color = colors.secondary, modifier = Modifier.padding(top = FlexaSpace.s8))
                 }
             }
         }
@@ -72,7 +76,7 @@ fun CijingRoot(app: AppContainer) {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
-    val tabs = route == "home" || route == "book" || route == "review"
+    val tabs = route == Tabs.HOME || route == Tabs.BOOK || route == Tabs.REVIEW
     Scaffold(
         containerColor = colors.bg,
         bottomBar = { if (tabs) BottomTabs(nav, route) },
@@ -81,18 +85,18 @@ fun CijingRoot(app: AppContainer) {
             Modifier.fillMaxSize().padding(padding).background(colors.bg),
             contentAlignment = Alignment.TopCenter,
         ) {
-            Box(Modifier.widthIn(max = CijingSpace.maxWidth).fillMaxHeight()) {
+            Box(Modifier.widthIn(max = FlexaSpace.maxWidth).fillMaxHeight()) {
                 NavHost(
                     navController = nav,
                     startDestination = "home",
-                    enterTransition = { fadeIn(tween(CijingMotion.content, easing = CijingMotion.easing)) },
-                    exitTransition = { fadeOut(tween(CijingMotion.fast)) },
-                    popEnterTransition = { fadeIn(tween(CijingMotion.content, easing = CijingMotion.easing)) },
-                    popExitTransition = { fadeOut(tween(CijingMotion.fast)) },
+                    enterTransition = { fadeIn(tween(FlexaMotion.content, easing = FlexaMotion.easing)) },
+                    exitTransition = { fadeOut(tween(FlexaMotion.fast)) },
+                    popEnterTransition = { fadeIn(tween(FlexaMotion.content, easing = FlexaMotion.easing)) },
+                    popExitTransition = { fadeOut(tween(FlexaMotion.fast)) },
                 ) {
                     composable("home") { HomeRoute(app, nav) }
                     composable("book") { WordbookRoute(app, nav) }
-                    composable("review") { ReviewRoute(app) }
+                    composable("review") { ReviewRoute(app, onSearch = { nav.openTab(Tabs.HOME) }) }
                     composable("settings") { SettingsRoute(app, nav) }
                     composable("licenses") { LicensesRoute(onBack = { nav.popBackStack() }) }
                     composable("ocr") {
@@ -128,18 +132,22 @@ fun CijingRoot(app: AppContainer) {
 
 @Composable
 private fun BottomTabs(nav: NavHostController, route: String?) {
-    val colors = LocalCijingColors.current
+    val colors = LocalFlexaColors.current
+    val haptic = LocalHapticFeedback.current
     Column(Modifier.background(colors.bg).navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
-        Row(Modifier.fillMaxWidth().height(56.dp)) {
-            TabItem(stringResource(R.string.tab_search), R.drawable.ic_search, route == "home") {
-                nav.navigate("home") { popUpTo(nav.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true }
+        Row(Modifier.fillMaxWidth().height(64.dp)) {
+            TabItem(stringResource(R.string.tab_search), R.drawable.ic_search, route == Tabs.HOME) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                nav.openTab(Tabs.HOME)
             }
-            TabItem(stringResource(R.string.tab_book), R.drawable.ic_book, route == "book") {
-                nav.navigate("book") { launchSingleTop = true }
+            TabItem(stringResource(R.string.tab_book), R.drawable.ic_book, route == Tabs.BOOK) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                nav.openTab(Tabs.BOOK)
             }
-            TabItem(stringResource(R.string.tab_review), R.drawable.ic_cards, route == "review") {
-                nav.navigate("review") { launchSingleTop = true }
+            TabItem(stringResource(R.string.tab_review), R.drawable.ic_cards, route == Tabs.REVIEW) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                nav.openTab(Tabs.REVIEW)
             }
         }
     }
@@ -147,15 +155,28 @@ private fun BottomTabs(nav: NavHostController, route: String?) {
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.TabItem(label: String, icon: Int, selected: Boolean, onClick: () -> Unit) {
-    val colors = LocalCijingColors.current
+    val colors = LocalFlexaColors.current
     val tint = if (selected) colors.accent else colors.secondary
     Column(
         Modifier.weight(1f).fillMaxHeight().clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = label, tint = tint)
-        Text(label, color = tint, style = androidx.compose.material3.MaterialTheme.typography.labelMedium)
+        Box(
+            Modifier
+                .padding(bottom = FlexaSpace.s4)
+                .width(20.dp)
+                .height(2.dp)
+                .background(if (selected) colors.accent else Color.Transparent),
+        )
+        Icon(painterResource(icon), contentDescription = label, tint = tint, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(2.dp))
+        Text(
+            label,
+            color = tint,
+            style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium,
+        )
     }
 }
 
@@ -174,19 +195,19 @@ fun openVerb(nav: NavHostController, verb: String, form: String = "") {
 @Composable
 fun appContainer(): AppContainer {
     val context = LocalContext.current
-    return (context.applicationContext as CijingApp).container
+    return (context.applicationContext as FlexaApp).container
 }
 
 @Composable
-fun Hairline(color: Color = LocalCijingColors.current.hairline) {
+fun Hairline(color: Color = LocalFlexaColors.current.hairline) {
     Box(Modifier.fillMaxWidth().height(1.dp).background(color))
 }
 
 @Composable
 fun ScreenTitle(title: String, onBack: (() -> Unit)? = null) {
-    val colors = LocalCijingColors.current
+    val colors = LocalFlexaColors.current
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = CijingSpace.s8, vertical = CijingSpace.s4),
+        Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s8, vertical = FlexaSpace.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
@@ -198,7 +219,7 @@ fun ScreenTitle(title: String, onBack: (() -> Unit)? = null) {
             title,
             style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
             color = colors.ink,
-            modifier = Modifier.padding(horizontal = CijingSpace.s8),
+            modifier = Modifier.padding(horizontal = FlexaSpace.s8),
         )
     }
 }
@@ -207,8 +228,8 @@ fun ScreenTitle(title: String, onBack: (() -> Unit)? = null) {
 fun EmptyText(text: String) {
     Text(
         text,
-        color = LocalCijingColors.current.secondary,
-        modifier = Modifier.fillMaxWidth().padding(CijingSpace.s24),
+        color = LocalFlexaColors.current.secondary,
+        modifier = Modifier.fillMaxWidth().padding(FlexaSpace.s24),
         textAlign = TextAlign.Start,
     )
 }

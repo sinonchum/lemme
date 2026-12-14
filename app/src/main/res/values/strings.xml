@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">词径</string>
+    <string name="app_name">Flexa</string>
     <string name="preparing">正在准备离线词典</string>
     <string name="prepare_failed">词典没能打开</string>
     <string name="tab_search">搜索</string>
@@ -9,6 +9,7 @@
     <string name="back">返回</string>
     <string name="settings">设置</string>
     <string name="ocr">拍照查词</string>
+    <string name="tagline">中文 · English · français</string>
     <string name="search_hint">搜索汉字、拼音、English、français</string>
     <string name="clear">清除</string>
     <string name="search_empty">输入汉字、拼音、英语或法语。拼音可不标调。</string>
@@ -37,9 +38,16 @@
     <string name="examples">例句</string>
     <string name="conjugation">动词变位</string>
     <string name="book_empty">还没有生词。在词条里点收藏。</string>
-    <string name="book_count">%1$d 个词</string>
+    <plurals name="book_count">
+        <item quantity="other">%d 个词</item>
+    </plurals>
     <string name="remove">移除</string>
-    <string name="review_empty">今天没有到期的卡片。</string>
+    <string name="review_empty">今天没有到期的卡片</string>
+    <string name="review_streak">连续天数</string>
+    <string name="review_saved">已收藏</string>
+    <string name="review_next">下次复习（天）</string>
+    <string name="review_next_none">—</string>
+    <string name="review_cta">去搜索并收藏</string>
     <string name="review_progress">%1$d / %2$d</string>
     <string name="reveal">显示释义</string>
     <string name="grade_again">重来</string>
@@ -84,6 +92,7 @@
     <string name="clipboard_lookup">读取剪贴板</string>
     <string name="clipboard_hint">回到应用时，若剪贴板有短文本，在搜索页给出一条建议。默认关闭。</string>
     <string name="ocr_note">拍照查词使用 Google Play 服务里的中文识别模型，首次需要联网下载。词典本身不联网。</string>
+    <string name="about_flexa">Flexa · 离线词典</string>
     <string name="licenses">数据许可</string>
     <string name="take_photo">拍照</string>
     <string name="pick_image">相册</string>
