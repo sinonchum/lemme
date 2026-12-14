@@ -1,11 +1,16 @@
 /.gradle/
 /build/
 /app/build/
-/local.properties
+local.properties
 /.idea/
 *.iml
 /tools/cache/
 /captures/
 .DS_Store
 *.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.key
 !app/src/main/assets/*.gz
