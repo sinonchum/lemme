@@ -4,14 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Geometric F. Safe zone is the center 66dp. -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M34,30h10v48h-10z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M34,30h40v10h-40z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M34,50h28v10h-28z" />
+    <group
+        android:scaleX="1.08"
+        android:scaleY="1.08">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M26,26Q26,20 32,20H80L65,35H42V71L26,84Z" />
+        <path
+            android:fillColor="#FF99BCFF"
+            android:pathData="M42,45H70L55,60H42Z" />
+    </group>
 </vector>

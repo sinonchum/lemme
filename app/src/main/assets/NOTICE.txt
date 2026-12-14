@@ -42,3 +42,6 @@ Each part of the compilation keeps its original license. Adaptations of the CC B
 
 应用源代码与词典数据分开授权。见仓库根目录 LICENSE。
 Application source code is licensed separately from the dictionary data. See LICENSE at the repository root.
+
+界面西文词头使用 Gelasio（Eben Sorkin），度量上对齐 Georgia，SIL Open Font License 1.1。Georgia 本身不能再分发。中文仍用系统字体。
+Latin headwords use Gelasio by Eben Sorkin, a Georgia-metric face under the SIL Open Font License 1.1. Georgia itself cannot be redistributed. Chinese uses the system face.

@@ -16,58 +16,50 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.cijing.R
 
 /**
- * Single source of visual tokens. Surfaces stay true white and true black.
- * Language and tone colors are flat identity colors, not gradients.
- * Launcher ink is res/values/colors.xml and should match [FlexaPalette.ink].
- *
- * Type is the platform sans. Chinese uses the device CJK face.
+ * Tokens from the owner's Flexa dictionary UI spec.
+ * Light and dark each have ink, paper, soft, muted, line, link, error.
+ * Latin headwords and examples use Gelasio (Georgia metrics). CJK stays the system face.
+ * Radius 12 for fields and buttons, 6 for small tags. Touch target 44. No shadows.
  */
 object FlexaPalette {
-    val white = Color(0xFFFFFFFF)
-    val black = Color(0xFF000000)
-    val ink = Color(0xFF141414)
-    val inkSecondary = Color(0xFF5C5C60)
-    val inkTertiary = Color(0xFF8A8A8E)
-    val hairline = Color(0xFFE4E4E7)
-    val sunken = Color(0xFFF4F4F5)
-    val accent = Color(0xFF0B57D0)
-    val onAccent = Color(0xFFFFFFFF)
-    val danger = Color(0xFFB42318)
+    val ink = Color(0xFF102344)
+    val paper = Color(0xFFFFFFFF)
+    val soft = Color(0xFFF0F4FA)
+    val muted = Color(0xFF596980)
+    val line = Color(0xFFDCE3ED)
+    val link = Color(0xFF2854B4)
+    val error = Color(0xFFAA3040)
 
-    val langZh = Color(0xFFB42318)
-    val langEn = Color(0xFF0B57D0)
-    val langFr = Color(0xFF0F6E56)
-    val tone1 = Color(0xFFC2410C)
-    val tone2 = Color(0xFF0F766E)
-    val tone3 = Color(0xFF1D4ED8)
-    val tone4 = Color(0xFF9F1239)
+    val darkInk = Color(0xFFF3F6FF)
+    val darkPaper = Color(0xFF102344)
+    val darkSoft = Color(0xFF1B345A)
+    val darkMuted = Color(0xFFB7C7E0)
+    val darkLine = Color(0xFF344B6C)
+    val darkLink = Color(0xFF99BCFF)
+    val darkError = Color(0xFFFFB0B9)
 
-    val darkInk = Color(0xFFF4F4F5)
-    val darkSecondary = Color(0xFFA1A1AA)
-    val darkTertiary = Color(0xFF71717A)
-    val darkHairline = Color(0xFF2A2A2E)
-    val darkSunken = Color(0xFF161618)
-    val darkAccent = Color(0xFF8AB4FF)
-    val darkOnAccent = Color(0xFF04122E)
-    val darkLangZh = Color(0xFFFFB4AB)
-    val darkLangEn = Color(0xFF8AB4FF)
-    val darkLangFr = Color(0xFF5EEAD4)
-    val darkTone1 = Color(0xFFFDBA74)
-    val darkTone2 = Color(0xFF5EEAD4)
-    val darkTone3 = Color(0xFF93C5FD)
-    val darkTone4 = Color(0xFFFDA4AF)
+    val mark = Color(0xFF99BCFF)
 }
 
 @Immutable
 data class FlexaColors(
     val bg: Color,
+    val card: Color,
+    val hero: Color,
+    val onHero: Color,
+    val heroMuted: Color,
+    val tint: Color,
     val ink: Color,
     val secondary: Color,
     val tertiary: Color,
@@ -85,58 +77,58 @@ data class FlexaColors(
     val tone4: Color,
     val dark: Boolean,
 ) {
-    fun tone(number: Int): Color = when (number) {
-        1 -> tone1
-        2 -> tone2
-        3 -> tone3
-        4 -> tone4
-        else -> secondary
-    }
+    fun tone(number: Int): Color = secondary
 
-    fun language(code: String): Color = when (code) {
-        "zh" -> langZh
-        "fr" -> langFr
-        else -> langEn
-    }
+    fun language(code: String): Color = accent
 }
 
 val LightColors = FlexaColors(
-    bg = FlexaPalette.white,
+    bg = FlexaPalette.paper,
+    card = FlexaPalette.paper,
+    hero = FlexaPalette.ink,
+    onHero = FlexaPalette.paper,
+    heroMuted = FlexaPalette.muted,
+    tint = FlexaPalette.soft,
     ink = FlexaPalette.ink,
-    secondary = FlexaPalette.inkSecondary,
-    tertiary = FlexaPalette.inkTertiary,
-    hairline = FlexaPalette.hairline,
-    sunken = FlexaPalette.sunken,
-    accent = FlexaPalette.accent,
-    onAccent = FlexaPalette.onAccent,
-    danger = FlexaPalette.danger,
-    langZh = FlexaPalette.langZh,
-    langEn = FlexaPalette.langEn,
-    langFr = FlexaPalette.langFr,
-    tone1 = FlexaPalette.tone1,
-    tone2 = FlexaPalette.tone2,
-    tone3 = FlexaPalette.tone3,
-    tone4 = FlexaPalette.tone4,
+    secondary = FlexaPalette.muted,
+    tertiary = FlexaPalette.muted,
+    hairline = FlexaPalette.line,
+    sunken = FlexaPalette.soft,
+    accent = FlexaPalette.link,
+    onAccent = FlexaPalette.paper,
+    danger = FlexaPalette.error,
+    langZh = FlexaPalette.link,
+    langEn = FlexaPalette.link,
+    langFr = FlexaPalette.link,
+    tone1 = FlexaPalette.link,
+    tone2 = FlexaPalette.link,
+    tone3 = FlexaPalette.link,
+    tone4 = FlexaPalette.link,
     dark = false,
 )
 
 val DarkColors = FlexaColors(
-    bg = FlexaPalette.black,
+    bg = FlexaPalette.darkPaper,
+    card = FlexaPalette.darkPaper,
+    hero = FlexaPalette.darkInk,
+    onHero = FlexaPalette.darkPaper,
+    heroMuted = FlexaPalette.darkMuted,
+    tint = FlexaPalette.darkSoft,
     ink = FlexaPalette.darkInk,
-    secondary = FlexaPalette.darkSecondary,
-    tertiary = FlexaPalette.darkTertiary,
-    hairline = FlexaPalette.darkHairline,
-    sunken = FlexaPalette.darkSunken,
-    accent = FlexaPalette.darkAccent,
-    onAccent = FlexaPalette.darkOnAccent,
-    danger = Color(0xFFFFB4AB),
-    langZh = FlexaPalette.darkLangZh,
-    langEn = FlexaPalette.darkLangEn,
-    langFr = FlexaPalette.darkLangFr,
-    tone1 = FlexaPalette.darkTone1,
-    tone2 = FlexaPalette.darkTone2,
-    tone3 = FlexaPalette.darkTone3,
-    tone4 = FlexaPalette.darkTone4,
+    secondary = FlexaPalette.darkMuted,
+    tertiary = FlexaPalette.darkMuted,
+    hairline = FlexaPalette.darkLine,
+    sunken = FlexaPalette.darkSoft,
+    accent = FlexaPalette.darkLink,
+    onAccent = FlexaPalette.darkPaper,
+    danger = FlexaPalette.darkError,
+    langZh = FlexaPalette.darkLink,
+    langEn = FlexaPalette.darkLink,
+    langFr = FlexaPalette.darkLink,
+    tone1 = FlexaPalette.darkLink,
+    tone2 = FlexaPalette.darkLink,
+    tone3 = FlexaPalette.darkLink,
+    tone4 = FlexaPalette.darkLink,
     dark = true,
 )
 
@@ -145,31 +137,53 @@ object FlexaSpace {
     val s8: Dp = 8.dp
     val s12: Dp = 12.dp
     val s16: Dp = 16.dp
+    val s20: Dp = 20.dp
     val s24: Dp = 24.dp
     val s32: Dp = 32.dp
     val s48: Dp = 48.dp
     val maxWidth: Dp = 720.dp
+    val touch: Dp = 44.dp
+    val radius: Dp = 12.dp
+    val radiusTag: Dp = 6.dp
 }
 
 object FlexaMotion {
     const val fast = 120
     const val content = 180
+    const val flip = 420
     val easing = FastOutSlowInEasing
 }
+
+private fun gelasio(weight: Int, italic: Boolean = false) = Font(
+    if (italic) R.font.gelasio_italic else R.font.gelasio,
+    weight = FontWeight(weight),
+    style = if (italic) FontStyle.Italic else FontStyle.Normal,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+)
+
+val FlexaSerif = FontFamily(
+    gelasio(400),
+    gelasio(700),
+    gelasio(400, italic = true),
+    gelasio(700, italic = true),
+)
 
 private val Sans = FontFamily.SansSerif
 
 val FlexaTypography = Typography(
-    displaySmall = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 40.sp, lineHeight = 46.sp, letterSpacing = (-0.8).sp),
-    headlineMedium = TextStyle(fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.6).sp),
-    titleLarge = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.2).sp),
-    titleMedium = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 22.sp),
-    bodyLarge = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Normal, fontSize = 17.sp, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
-    bodySmall = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
-    labelLarge = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp),
-    labelMedium = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp),
+    displaySmall = TextStyle(fontFamily = FlexaSerif, fontWeight = FontWeight.Normal, fontSize = 44.sp, lineHeight = 52.sp, letterSpacing = (-1.4).sp),
+    headlineMedium = TextStyle(fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
+    titleLarge = TextStyle(fontFamily = FlexaSerif, fontWeight = FontWeight.Normal, fontSize = 22.sp, lineHeight = 28.sp),
+    titleMedium = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 26.sp),
+    bodyLarge = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 26.sp),
+    bodyMedium = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 22.sp),
+    bodySmall = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 22.sp),
+    labelMedium = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 18.sp),
 )
+
+val ExampleStyle = TextStyle(fontFamily = FlexaSerif, fontWeight = FontWeight.Normal, fontSize = 18.sp, lineHeight = 28.sp)
+val TagStyle = TextStyle(fontFamily = FlexaSerif, fontWeight = FontWeight.Normal, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 26.sp)
 
 val LocalFlexaColors = staticCompositionLocalOf { LightColors }
 
@@ -190,8 +204,8 @@ fun FlexaTheme(
     val colors = base.copy(accent = accent)
     val scheme = if (dark) {
         darkColorScheme(
-            primary = colors.accent,
-            onPrimary = colors.onAccent,
+            primary = colors.hero,
+            onPrimary = colors.onHero,
             secondary = colors.accent,
             background = colors.bg,
             onBackground = colors.ink,
@@ -200,16 +214,11 @@ fun FlexaTheme(
             onSurfaceVariant = colors.secondary,
             outline = colors.hairline,
             error = colors.danger,
-            surfaceContainer = colors.sunken,
-            surfaceContainerLow = colors.bg,
-            surfaceContainerHigh = colors.sunken,
-            surfaceContainerLowest = colors.bg,
-            surfaceContainerHighest = colors.sunken,
         )
     } else {
         lightColorScheme(
-            primary = colors.accent,
-            onPrimary = colors.onAccent,
+            primary = colors.hero,
+            onPrimary = colors.onHero,
             secondary = colors.accent,
             background = colors.bg,
             onBackground = colors.ink,
@@ -218,11 +227,6 @@ fun FlexaTheme(
             onSurfaceVariant = colors.secondary,
             outline = colors.hairline,
             error = colors.danger,
-            surfaceContainer = colors.sunken,
-            surfaceContainerLow = colors.bg,
-            surfaceContainerHigh = colors.sunken,
-            surfaceContainerLowest = colors.bg,
-            surfaceContainerHighest = colors.sunken,
         )
     }
     CompositionLocalProvider(LocalFlexaColors provides colors) {

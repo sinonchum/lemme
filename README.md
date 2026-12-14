@@ -4,7 +4,7 @@ Offline dictionary for Chinese–English, Chinese–French, and a smaller Englis
 
 界面默认中文，可在设置里换成 English。
 
-安装包 id 是 `app.flexa.dictionary`（2.0.0）。Kotlin 包名仍是 `app.cijing`，所以这个版本会装成新应用，不会覆盖以前的 `app.cijing`。
+安装包 id 是 `app.flexa.dictionary`（2.1.0）。Kotlin 包名仍是 `app.cijing`，所以这个版本会装成新应用，不会覆盖以前的 `app.cijing`。
 
 ## Build the app
 
@@ -36,7 +36,7 @@ Measured with this tree:
 | `dict.db.gz` in the repo | 25,708,613 bytes (24.5 MiB) |
 | SQLite stored inside the APK | 27,670,258 bytes deflated |
 | Debug APK | 43.5 MB |
-| Release APK (R8, resource shrinking, debug key) | 27,891,747 bytes (26.6 MiB) |
+| Release APK (R8, resource shrinking, debug key) | 28,145,155 bytes (26.8 MiB) |
 
 Counts: CC-CEDICT 125,589, CFDICT 56,299, English–French short phrases 1,699, example sentences 58,938, French infinitives indexed for conjugation 3,816.
 
@@ -123,7 +123,7 @@ AGP 打包时会解开 `*.gz`，再由 APK 的 zip 压缩 SQLite。运行时资�
 | 仓库里的 `dict.db.gz` | 25,708,613 字节（24.5 MiB） |
 | APK 内压缩后的 SQLite | 27,670,258 字节 |
 | Debug APK | 43.5 MB |
-| Release APK（R8、资源压缩、debug 签名） | 27,891,747 字节（26.6 MiB） |
+| Release APK（R8、资源压缩、debug 签名） | 28,145,155 字节（26.8 MiB） |
 
 条目：CC-CEDICT 125,589，CFDICT 56,299，英法短译 1,699，例句 58,938，纳入变位索引的法语不定式 3,816。
 
