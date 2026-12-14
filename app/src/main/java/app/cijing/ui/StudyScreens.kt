@@ -381,7 +381,8 @@ private fun formatDue(at: Long, now: Long): String {
 fun ConjugationRoute(verb: String, form: String, onBack: () -> Unit) {
     val colors = LocalFlexaColors.current
     val table = remember(verb) { Conjugator.conjugate(verb) }
-    var mood by remember(verb) { mutableStateOf("ind") }
+    val matched = table?.blocks?.firstOrNull { block -> form.isNotBlank() && block.rows.any { it.bare.equals(form, true) } }
+    var mood by remember(verb, form) { mutableStateOf(matched?.mood ?: "ind") }
     Column(Modifier.fillMaxSize().background(colors.bg)) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = FlexaSpace.s8), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(FlexaSpace.touch).clip(RoundedCornerShape(FlexaSpace.radius)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
@@ -428,7 +429,7 @@ fun ConjugationRoute(verb: String, form: String, onBack: () -> Unit) {
         val blocks = table.blocks.filter { it.mood == mood }
         if (blocks.isEmpty()) return
         val pager = rememberPagerState(pageCount = { blocks.size })
-        LaunchedEffect(mood) { if (pager.currentPage != 0) pager.scrollToPage(0) }
+        LaunchedEffect(mood) { pager.scrollToPage(blocks.indexOfFirst { it == matched }.coerceAtLeast(0)) }
         HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f)) { page ->
             val block = blocks[page]
             Column(Modifier.padding(horizontal = FlexaSpace.s24).fillMaxWidth()) {
@@ -482,7 +483,7 @@ internal fun formIsIrregular(infinitive: String, bare: String): Boolean {
 }
 
 @Composable
-private fun tenseName(mood: String, tense: String): String {
+internal fun tenseName(mood: String, tense: String): String {
     val id = when ("$mood.$tense") {
         "ind.pres" -> R.string.ind_pres
         "ind.impf" -> R.string.ind_impf

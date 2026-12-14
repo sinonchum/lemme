@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Flexa</string>
+    <string name="app_name">Lemme</string>
     <string name="preparing">正在准备离线词典</string>
     <string name="prepare_failed">词典没能打开</string>
     <string name="tab_search">搜索</string>
@@ -108,7 +108,7 @@
     <string name="clipboard_lookup">读取剪贴板</string>
     <string name="clipboard_hint">回到应用时，若剪贴板有短文本，在搜索页给出一条建议。默认关闭。</string>
     <string name="ocr_note">拍照查词使用 Google Play 服务里的中文识别模型，首次需要联网下载。词典本身不联网。</string>
-    <string name="about_flexa">Flexa · 离线词典</string>
+    <string name="about_flexa">Lemme · 离线词典</string>
     <string name="licenses">数据许可</string>
     <string name="take_photo">拍照</string>
     <string name="pick_image">相册</string>
@@ -117,4 +117,11 @@
     <string name="ocr_no_play">这台设备没有可用的 Google Play 服务，拍照查词无法运行。搜索、朗读和生词本仍然离线可用。</string>
     <string name="ocr_tradeoff">中文识别走 Play 服务的离线模型，不打进安装包，避免词典体积被模型撑大。模型下载完成后可离线识别中文和拉丁字母。</string>
     <string name="camera_denied">没有相机权限。</string>
+    <string name="pair_both">融合</string>
+    <string name="pair_en">中英</string>
+    <string name="pair_fr">中法</string>
+    <string name="lookup_wait">正在查词…</string>
+    <string name="lookup_failed">查询失败，请重试</string>
+    <string name="missing_meaning">已识别词形，暂无中文释义</string>
+    <string name="all_forms">查看变位</string>
 </resources>

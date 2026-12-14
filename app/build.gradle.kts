@@ -16,8 +16,8 @@ android {
         applicationId = "app.flexa.dictionary"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 5
+        versionName = "2.2.1"
     }
 
     buildTypes {
@@ -52,7 +52,7 @@ android {
     }
 
     lint {
-        abortOnError = false
+        abortOnError = true
     }
 
     testOptions {

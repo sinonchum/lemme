@@ -13,7 +13,9 @@ import app.cijing.data.Hit
 import app.cijing.data.LangFilter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -23,7 +25,14 @@ import androidx.compose.runtime.snapshotFlow
 @OptIn(FlowPreview::class)
 class SearchViewModel(private val app: AppContainer) : ViewModel() {
     var query by mutableStateOf("")
-    var filter by mutableStateOf(LangFilter.ALL)
+    var filter by mutableStateOf(LangFilter.entries.firstOrNull { it.name == app.settings.scopeName } ?: LangFilter.ALL)
+        private set
+    fun selectPair(value: LangFilter) {
+        filter = value
+        app.settings.scopeName = value.name
+    }
+    var loading by mutableStateOf(false)
+    var failed by mutableStateOf(false)
     var results by mutableStateOf<List<Hit>>(emptyList())
     var history by mutableStateOf<List<String>>(emptyList())
     var clipboardText by mutableStateOf<String?>(null)
@@ -35,23 +44,23 @@ class SearchViewModel(private val app: AppContainer) : ViewModel() {
             app.users.history().collect { rows -> history = rows.map { it.query } }
         }
         viewModelScope.launch {
-            snapshotFlow { Triple(query, filter, app.dictionary.value) }
-                .debounce(120)
-                .collect { (text, lang, dict) ->
-                    if (dict == null || text.isBlank()) {
-                        results = emptyList()
-                    } else {
-                        val verbs = app.verbs.value
-                        results = withContext(Dispatchers.IO) { dict.search(text, lang, verbs) }
-                    }
+            combine(snapshotFlow { Triple(query, filter, app.dictionary.value) }, app.verbs) { request, verbs ->
+                request to verbs
+            }.collectLatest { (request, verbs) ->
+                val (text, pair, dict) = request
+                results = emptyList()
+                failed = false
+                loading = text.isNotBlank()
+                if (!loading || dict == null) return@collectLatest
+                delay(85)
+                try {
+                    val rows = withContext(Dispatchers.IO) { dict.search(text, pair, verbs) }
+                    if (text == query && pair == filter) results = rows
+                } catch (e: android.database.sqlite.SQLiteException) {
+                    failed = true
+                } finally {
+                    loading = false
                 }
-        }
-        viewModelScope.launch {
-            app.verbs.collect { verbs ->
-                val dict = app.dictionary.value ?: return@collect
-                val text = query
-                if (text.isBlank() || verbs == null) return@collect
-                results = withContext(Dispatchers.IO) { dict.search(text, filter, verbs) }
             }
         }
     }

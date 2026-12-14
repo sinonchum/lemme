@@ -27,6 +27,9 @@ class FlexaApp : Application() {
 
 class SettingsStore(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("flexa", Context.MODE_PRIVATE)
+    var scopeName: String
+        get() = prefs.getString("lookup_pair", "ALL") ?: "ALL"
+        set(value) { prefs.edit().putString("lookup_pair", value).apply() }
     val lang = mutableStateOf(prefs.getString(KEY_LANG, "zh") ?: "zh")
     val theme = mutableStateOf(prefs.getString(KEY_THEME, "system") ?: "system")
     val dynamic = mutableStateOf(prefs.getBoolean(KEY_DYNAMIC, false))

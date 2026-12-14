@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +73,8 @@ fun DetailRoute(app: AppContainer, id: Long, nav: NavHostController) {
         }
         return
     }
-    val verbs = app.verbs.value?.let { verbsInGloss(current.gloss, it) }.orEmpty()
+    val verbIndex by app.verbs.collectAsStateWithLifecycle()
+    val verbs = verbIndex?.let { verbsInGloss(current.gloss, it) }.orEmpty()
     DetailBody(
         entry = current,
         examples = examples,

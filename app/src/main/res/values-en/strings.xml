@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Flexa</string>
+    <string name="app_name">Lemme</string>
     <string name="preparing">Preparing the offline dictionary</string>
     <string name="prepare_failed">The dictionary could not be opened</string>
     <string name="tab_search">Search</string>
@@ -109,7 +109,7 @@
     <string name="clipboard_lookup">Clipboard lookup</string>
     <string name="clipboard_hint">When you return, a short clipboard string can be offered on the search screen. Off by default.</string>
     <string name="ocr_note">Camera lookup uses the Chinese recognizer from Google Play services and needs a network connection the first time. The dictionary itself stays offline.</string>
-    <string name="about_flexa">Flexa · offline dictionary</string>
+    <string name="about_flexa">Lemme · offline dictionary</string>
     <string name="licenses">Data licenses</string>
     <string name="take_photo">Camera</string>
     <string name="pick_image">Photos</string>
@@ -118,4 +118,11 @@
     <string name="ocr_no_play">Google Play services are not available, so camera lookup cannot run. Search, speech, and the wordbook still work offline.</string>
     <string name="ocr_tradeoff">Chinese recognition uses the Play services model instead of a bundled one, so the dictionary install stays small. After the download, Chinese and Latin text can be read offline.</string>
     <string name="camera_denied">Camera permission was denied.</string>
+    <string name="pair_both">Both</string>
+    <string name="pair_en">ZH–EN</string>
+    <string name="pair_fr">ZH–FR</string>
+    <string name="lookup_wait">Looking up…</string>
+    <string name="lookup_failed">Lookup failed. Try again.</string>
+    <string name="missing_meaning">Form found, no Chinese gloss</string>
+    <string name="all_forms">Conjugate</string>
 </resources>

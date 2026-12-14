@@ -235,8 +235,9 @@ def save_headers() -> None:
 
 
 def write_notice(counts: dict[str, int]) -> None:
-    text = f"""Flexa词典数据说明
-Flexa dictionary data notice
+    text = f"""Lemme 词典数据说明
+Lemme dictionary data notice
+reverse.tsv: searchable single-word senses derived from CC-CEDICT and CFDICT under the respective terms below.
 
 本应用内的词典数据库是对下列公开许可作品的改编汇编（结构化、检索键、例句节选）。
 The bundled database is an adapted compilation of the works below (schema, search keys, and a short-sentence subset).
@@ -639,6 +640,8 @@ def build() -> None:
                 break
             dst.write(chunk)
     (ASSETS / "dict.version").write_text(DB_VERSION + "\n", encoding="utf-8")
+    import reverse
+    reverse.build()
     write_notice(counts)
     digest = hashlib.sha256(gz_path.read_bytes()).hexdigest()
     print(f"db bytes {raw_size}")

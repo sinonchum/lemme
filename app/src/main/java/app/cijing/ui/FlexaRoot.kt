@@ -160,26 +160,26 @@ fun FlexaRoot(app: AppContainer) {
 internal fun FlexaBottomBar(selected: String, onSelect: (String) -> Unit) {
     val colors = LocalFlexaColors.current
     val haptic = LocalHapticFeedback.current
-        Column(Modifier.fillMaxWidth().background(colors.bg).navigationBarsPadding()) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = FlexaSpace.s12),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TabItem(stringResource(R.string.tab_search), R.drawable.ic_search, selected == Tabs.HOME) {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onSelect(Tabs.HOME)
-                }
-                TabItem(stringResource(R.string.tab_book), R.drawable.ic_book, selected == Tabs.BOOK) {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onSelect(Tabs.BOOK)
-                }
-                TabItem(stringResource(R.string.tab_review), R.drawable.ic_cards, selected == Tabs.REVIEW) {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onSelect(Tabs.REVIEW)
-                }
+    Column(Modifier.fillMaxWidth().background(colors.bg).navigationBarsPadding()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
+        Row(
+            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = FlexaSpace.s12),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TabItem(stringResource(R.string.tab_search), R.drawable.ic_search, selected == Tabs.HOME) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onSelect(Tabs.HOME)
+            }
+            TabItem(stringResource(R.string.tab_book), R.drawable.ic_book, selected == Tabs.BOOK) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onSelect(Tabs.BOOK)
+            }
+            TabItem(stringResource(R.string.tab_review), R.drawable.ic_cards, selected == Tabs.REVIEW) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onSelect(Tabs.REVIEW)
             }
         }
+    }
 }
 
 @Composable
@@ -215,7 +215,7 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(
 
 @Composable
 fun homeViewModel(app: AppContainer): SearchViewModel {
-    val activity = LocalContext.current as ComponentActivity
+    val activity = androidx.activity.compose.LocalActivity.current as ComponentActivity
     return viewModel(viewModelStoreOwner = activity, factory = SearchModelFactory(app))
 }
 

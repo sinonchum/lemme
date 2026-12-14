@@ -1,5 +1,6 @@
 package app.cijing.data
 
+import app.cijing.dict.English
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
@@ -29,15 +30,26 @@ data class Entry(
 sealed interface Hit {
     val score: Int
 
-    data class Word(val entry: Entry, override val score: Int, val traditionalFirst: Boolean) : Hit
-    data class Verb(val conj: ConjHit, override val score: Int) : Hit
+    data class Word(val entry: Entry, override val score: Int, val traditionalFirst: Boolean, val lemma: String = "", val note: String = "") : Hit
+    data class Verb(val conj: ConjHit, override val score: Int, val meanings: List<Entry> = emptyList(), val analyses: List<ConjHit> = listOf(conj)) : Hit
 }
 
-class Dictionary(private val db: SQLiteDatabase) {
+class Dictionary(private val db: SQLiteDatabase, private val reverse: List<String> = emptyList()) {
+    private fun translations(src: Int, lemma: String): List<Entry> {
+        val key = "$src${foldLatin(lemma)}"
+        val i = reverse.binarySearch { it.substringBefore('\t').compareTo(key) }
+        if (i < 0) return emptyList()
+        val ids = reverse[i].split('\t').drop(1).sortedByDescending { it.substringBefore(':').equals(lemma, true) }
+            .map { it.substringAfter(':').toLong() }.distinct()
+        val rows = query("SELECT id,src,simp,trad,pinyin,gloss,plain FROM entries WHERE src=$src AND id IN (${ids.joinToString()})", emptyArray())
+        return rows.sortedBy { ids.indexOf(it.id) }.distinctBy { it.simp }
+    }
+
     fun search(raw: String, filter: LangFilter, verbs: VerbIndex?): List<Hit> {
         val query = raw.trim()
         if (query.isEmpty()) return emptyList()
         val language = LanguageDetect.detect(query)
+        val traditionalHits = HashMap<Long, Boolean>()
         val scores = HashMap<Long, Int>()
         val found = HashMap<Long, Entry>()
         val han = query.filter { LanguageDetect.isHan(it) }
@@ -45,8 +57,8 @@ class Dictionary(private val db: SQLiteDatabase) {
         fun allows(src: Int) = when (filter) {
             LangFilter.ALL -> true
             LangFilter.ZH -> src == 1 || src == 2
-            LangFilter.EN -> src == 1 || src == 3
-            LangFilter.FR -> src == 2 || src == 4
+            LangFilter.EN -> src == 1
+            LangFilter.FR -> src == 2
         }
 
         fun boost(src: Int) = when (language) {
@@ -134,19 +146,33 @@ class Dictionary(private val db: SQLiteDatabase) {
                 Hit.Word(entry, score, traditional)
             }
 
-        val verbHits = if (verbs != null && (filter == LangFilter.ALL || filter == LangFilter.FR)) {
-            verbs.lookup(query)
-                .groupBy { it.infinitive }
-                .map { (_, hits) ->
-                    val best = hits.firstOrNull { it.tense == "pres" && it.mood == "ind" } ?: hits.first()
-                    Hit.Verb(best, 88)
+        if (han.isNotEmpty() || query.any { !it.isLetter() && it !in "-’'" }) return words
+        val direct = mutableListOf<Hit>()
+        if (allows(1)) {
+            for (form in English.lookup(query.lowercase())) {
+                translations(1, form.lemma).firstOrNull()?.let {
+                    direct += Hit.Word(it, 114, false, form.lemma, form.label + "  ·  " + form.forms)
                 }
-                .take(4)
-        } else {
-            emptyList()
+            }
+            translations(1, query).firstOrNull()?.let { direct += Hit.Word(it, 111, false, query) }
         }
-        traditionalHits.clear()
-        return (words + verbHits).sortedByDescending { it.score }.take(40)
+        if (allows(2)) {
+            val grouped = verbs?.lookup(query).orEmpty().groupBy { it.infinitive }
+            for ((lemma, hits) in grouped.entries.take(6)) {
+                val best = hits.firstOrNull { it.bare.equals(query, true) } ?: hits.first()
+                val meanings = translations(2, lemma)
+                direct += Hit.Verb(best, if (meanings.isEmpty()) 86 else if (best.bare.equals(query, true)) 114 else 109, meanings, hits)
+            }
+            if (grouped.keys.none { it.equals(query, true) }) {
+                translations(2, query).firstOrNull()?.let { direct += Hit.Word(it, 111, false, query) }
+            }
+        }
+        return (direct + words).sortedByDescending { it.score }.distinctBy {
+            when (it) {
+                is Hit.Word -> "w${it.entry.id}"
+                is Hit.Verb -> "v${it.conj.infinitive}"
+            }
+        }.take(40)
     }
 
     fun entry(id: Long): Entry? = query(
@@ -202,7 +228,7 @@ class Dictionary(private val db: SQLiteDatabase) {
         return out
     }
 
-    private val traditionalHits = HashMap<Long, Boolean>()
+
 
     private fun queryExact(column: String, value: String) = query(
         "SELECT id, src, simp, trad, pinyin, gloss, plain FROM entries WHERE $column = ? LIMIT 20",
@@ -248,7 +274,7 @@ class Dictionary(private val db: SQLiteDatabase) {
                 marker.writeText(version)
             }
             val db = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
-            return Dictionary(db)
+            return Dictionary(db, context.assets.open("reverse.tsv").bufferedReader().use { it.readLines() })
         }
     }
 }

@@ -27,7 +27,7 @@ import app.cijing.ui.theme.LocalFlexaColors
 @Composable
 fun SettingsRoute(app: AppContainer, nav: NavHostController) {
     val colors = LocalFlexaColors.current
-    val activity = LocalContext.current as ComponentActivity
+    val activity = requireNotNull(androidx.activity.compose.LocalActivity.current)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle(stringResource(R.string.settings), onBack = { nav.popBackStack() })
         Section(stringResource(R.string.appearance))

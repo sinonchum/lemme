@@ -74,7 +74,9 @@ fun HomeRoute(app: AppContainer, nav: NavHostController) {
         query = vm.query,
         onQuery = { vm.query = it },
         filter = vm.filter,
-        onFilter = { vm.filter = it },
+        onFilter = vm::selectPair,
+        loading = vm.loading,
+        failed = vm.failed,
         results = vm.results,
         history = vm.history,
         clipboard = vm.clipboardText,
@@ -112,6 +114,8 @@ internal fun HomeScreen(
     onOcr: () -> Unit,
     onSettings: () -> Unit,
     onConjugate: () -> Unit = {},
+    loading: Boolean = false,
+    failed: Boolean = false,
 ) {
     val colors = LocalFlexaColors.current
     val focus = remember { FocusRequester() }
@@ -120,37 +124,22 @@ internal fun HomeScreen(
             Modifier.fillMaxWidth().padding(start = FlexaSpace.s24, end = FlexaSpace.s8, top = FlexaSpace.s16),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.lookup_title), style = MaterialTheme.typography.headlineMedium, color = colors.ink, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = colors.ink, modifier = Modifier.weight(1f))
             IconButton44(R.drawable.ic_camera, stringResource(R.string.ocr), onOcr)
             IconButton44(R.drawable.ic_settings, stringResource(R.string.settings), onSettings)
         }
-        Row(Modifier.padding(horizontal = FlexaSpace.s24, vertical = FlexaSpace.s8)) {
-            listOf(
-                LangFilter.ALL to R.string.filter_all,
-                LangFilter.ZH to R.string.filter_zh,
-                LangFilter.EN to R.string.filter_en,
-                LangFilter.FR to R.string.filter_fr,
-            ).forEach { (value, label) ->
-                val selected = filter == value
-                Text(
-                    stringResource(label),
-                    color = if (selected) colors.accent else colors.secondary,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier
-                        .padding(end = FlexaSpace.s16)
-                        .clickable { onFilter(value) }
-                        .padding(vertical = FlexaSpace.s8),
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            Text(
-                stringResource(R.string.home_conj),
-                color = colors.accent,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clickable(onClick = onConjugate).padding(vertical = FlexaSpace.s8),
-            )
-        }
         SearchField(query, onQuery, onSubmit, focus)
+        Row(Modifier.fillMaxWidth().padding(horizontal = FlexaSpace.s24)) {
+            listOf(LangFilter.ALL to R.string.pair_both, LangFilter.EN to R.string.pair_en,
+                LangFilter.FR to R.string.pair_fr).forEach { (value, label) ->
+                val selected = filter == value
+                Column(Modifier.weight(1f).clickable { onFilter(value) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(label), color = if (selected) colors.accent else colors.secondary,
+                        style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 14.dp))
+                    Spacer(Modifier.fillMaxWidth().height(2.dp).background(if (selected) colors.accent else colors.sunken))
+                }
+            }
+        }
         if (!clipboard.isNullOrBlank()) {
             Row(
                 Modifier
@@ -174,7 +163,8 @@ internal fun HomeScreen(
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(horizontal = FlexaSpace.s24, vertical = FlexaSpace.s12),
             )
-            val rows = if (history.isEmpty()) listOf("中国", "hello", "aller") else history
+            val rows = if (history.isEmpty()) listOf("吃", "pain", "went", "allons") else history
+            Text(stringResource(R.string.conjugation), color = colors.accent, modifier = Modifier.clickable(onClick = onConjugate).padding(horizontal = 24.dp, vertical = 12.dp))
             LazyColumn(Modifier.weight(1f)) {
                 items(rows, key = { it }) { item ->
                     ListLine(
@@ -187,8 +177,8 @@ internal fun HomeScreen(
             }
         } else if (results.isEmpty()) {
             Text(
-                stringResource(R.string.no_results),
-                color = colors.danger,
+                stringResource(if (loading) R.string.lookup_wait else if (failed) R.string.lookup_failed else R.string.no_results),
+                color = if (failed) colors.danger else colors.secondary,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = FlexaSpace.s24, vertical = FlexaSpace.s16),
             )
@@ -200,28 +190,7 @@ internal fun HomeScreen(
                         is Hit.Verb -> "v${hit.conj.infinitive}:${hit.conj.bare}"
                     }
                 }) { hit ->
-                    when (hit) {
-                        is Hit.Word -> {
-                            val entry = hit.entry
-                            val primary = if (hit.traditionalFirst && entry.trad != null) entry.trad else entry.simp
-                            ListLine(
-                                icon = R.drawable.ic_search,
-                                title = primary,
-                                subtitle = entry.gloss.lineSequence().firstOrNull().orEmpty().ifBlank { entry.pinyin },
-                                onClick = { onWord(hit) },
-                            )
-                        }
-                        is Hit.Verb -> ListLine(
-                            icon = R.drawable.ic_search,
-                            title = hit.conj.infinitive,
-                            subtitle = if (hit.conj.bare.equals(hit.conj.infinitive, ignoreCase = true)) {
-                                stringResource(R.string.verb_infinitive)
-                            } else {
-                                stringResource(R.string.verb_form, hit.conj.bare)
-                            },
-                            onClick = { onWord(hit) },
-                        )
-                    }
+                    AnswerLine(hit, query.trim(), onWord)
                 }
             }
         }

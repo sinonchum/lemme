@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -43,12 +42,6 @@ fun Modifier.raised(radius: Dp = 20.dp): Modifier {
     val colors = LocalFlexaColors.current
     val shape = RoundedCornerShape(radius)
     return this
-        .shadow(
-            elevation = if (colors.dark) 8.dp else 14.dp,
-            shape = shape,
-            ambientColor = Color(0x330E1824),
-            spotColor = Color(0x240E1824),
-        )
         .clip(shape)
         .background(colors.card)
 }
