@@ -1,0 +1,11 @@
+/.gradle/
+/build/
+/app/build/
+/local.properties
+/.idea/
+*.iml
+/tools/cache/
+/captures/
+.DS_Store
+*.apk
+!app/src/main/assets/*.gz

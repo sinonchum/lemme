@@ -1,0 +1,3 @@
+-keep class app.cijing.data.** { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn com.google.android.gms.**

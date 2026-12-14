@@ -1,0 +1,40 @@
+#############################################################################
+#  _____   _____   _____   _   _____   _____  
+# /  ___| |  ___| |  _  \ | | /  ___| |_   _| 
+# | |     | |__   | | | | | | | |       | |   
+# | |     |  __|  | | | | | | | |       | |   
+# | |___  | |     | |_| | | | | |___    | |   
+# \_____| |_|     |_____/ |_| \_____|   |_|    
+# CFDICT, le dictionnaire chinois-francais libre 
+# par Chine Informations (Depuis 2010)
+#	
+# - Version : 14/12/2024 02:30 
+# - Nombre de traductions : environ 56 300
+#	
+# - Fondateur : David Houstin - david.houstin@chine-informations.com
+# - Page officielle : https://chine.in/mandarin/dictionnaire/CFDICT/
+# - Licence : https://creativecommons.org/licenses/by-sa/3.0/
+#
+# Cette creation est mise a disposition sous un contrat CREATIVE COMMONS 3
+# "Paternite - Partage des Conditions Initiales a l'Identique",
+# impliquant qu'il est autorise d'utiliser ces donnees a des fins
+# commerciales ou non, sous la reserve de mentionner le site officiel
+# (https://chine.in) et que, dans le cas ou vous 
+# amelioreriez ou ajouteriez des donnees au fichier, vous n'avez le droit
+# de le redistribuer que sous la meme licence que celle-ci.
+#
+#############################################################################
+⺮ ⺮ [zhu2] /(bambou, 118e radical Kangxi)/
+〇 〇 [ling2] /0/zéro/
+〡 〡 [yi1] /1 dans la numération Suzhou/
+〢 〢 [er4] /2 dans la numération Suzhou/
+〣 〣 [san1] /3 dans la numération Suzhou/
+〤 〤 [si4] /4 dans la numération Suzhou/
+〥 〥 [wu3] /5 dans la numération Suzhou/
+〦 〦 [liu4] /6 dans la numération Suzhou/
+〧 〧 [qi1] /7 dans la numération Suzhou/
+〨 〨 [ba1] /8 dans la numération Suzhou/
+〩 〩 [jiu3] /9 dans la numération Suzhou/
+ㄅ ㄅ [bo1] /Première lettre de l'alphabet bopomofo/
+𠔻 𠔻 [zheng4] /(arch.)/
+𠙶 𠙶 [Ou3] /(nom d'une montagne)/
