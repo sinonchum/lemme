@@ -28,10 +28,11 @@ data class Entry(
 )
 
 sealed interface Hit {
+    val article: Article?
     val score: Int
 
-    data class Word(val entry: Entry, override val score: Int, val traditionalFirst: Boolean, val lemma: String = "", val note: String = "", val senses: List<Entry> = listOf(entry)) : Hit
-    data class Verb(val conj: ConjHit, override val score: Int, val meanings: List<Entry> = emptyList(), val analyses: List<ConjHit> = listOf(conj)) : Hit
+    data class Word(val entry: Entry, override val score: Int, val traditionalFirst: Boolean, val lemma: String = "", val note: String = "", val senses: List<Entry> = listOf(entry), override val article: Article? = null) : Hit
+    data class Verb(val conj: ConjHit, override val score: Int, val meanings: List<Entry> = emptyList(), val analyses: List<ConjHit> = listOf(conj), override val article: Article? = null) : Hit
 }
 
 val Hit.head: String get() = when (this) {
@@ -40,7 +41,7 @@ val Hit.head: String get() = when (this) {
 }
 val Hit.source: Int get() = if (this is Hit.Word) entry.src else 2
 
-class Dictionary(private val db: SQLiteDatabase, private val reverse: List<String> = emptyList()) {
+class Dictionary(private val db: SQLiteDatabase, private val reverse: List<String> = emptyList(), private val lex: Lexicon? = null) {
     private fun translations(src: Int, lemma: String): List<Entry> {
         val key = "$src${foldLatin(lemma)}"
         val i = reverse.binarySearch { it.substringBefore('\t').compareTo(key) }
@@ -121,25 +122,6 @@ class Dictionary(private val db: SQLiteDatabase, private val reverse: List<Strin
             queryExact("initials", letters).forEach { bump(it, 66, false) }
         }
 
-        val fts = ftsQuery(query)
-        if (fts != null) {
-            try {
-                query(
-                    "SELECT id, src, simp, trad, pinyin, gloss, plain FROM entries WHERE id IN (SELECT rowid FROM gloss_fold WHERE gloss MATCH ? LIMIT 30)",
-                    arrayOf(fts),
-                ).forEach { bump(it, 56, false) }
-            } catch (_: Exception) {
-            }
-        }
-
-        if (scores.size < 5 && han.isEmpty() && letters.length in 4..18) {
-            queryPrefix("plain", letters.take(3), 50).forEach { entry ->
-                val target = entry.plain ?: return@forEach
-                val distance = levenshtein(letters, target, 2)
-                if (distance in 1..2) bump(entry, 42 - distance * 8, false)
-            }
-        }
-
         val words = scores.entries
             .sortedByDescending { it.value }
             .take(36)
@@ -152,49 +134,52 @@ class Dictionary(private val db: SQLiteDatabase, private val reverse: List<Strin
                 Hit.Word(entry, score, traditional)
             }
 
-        if (han.isNotEmpty() || query.any { !it.isLetter() && it !in "-’'" }) return words
+        if (han.isNotEmpty() || query.any(Char::isDigit)) return words
+        return foreign(query, verbs, (1..2).filter(::allows), words.filter { it.score >= 92 })
+    }
+
+    private fun foreign(query: String, verbs: VerbIndex?, languages: List<Int>, chinese: List<Hit>): List<Hit> {
         val direct = mutableListOf<Hit>()
-        if (allows(1)) {
-            for (form in English.lookup(query.lowercase())) {
-                translations(1, form.lemma).firstOrNull()?.let {
-                    direct += Hit.Word(it, 114, false, form.lemma, form.label + "  ·  " + form.forms)
+        val suggestions = mutableListOf<Hit>()
+        for (src in languages) {
+            fun word(head: String, score: Int, note: String = "", article: Article? = null) {
+                val senses = if (score == 80) emptyList() else translations(src, head)
+                val first = senses.firstOrNull() ?: article?.let {
+                    Entry(-1, src, it.meanings.first(), null, null, head, null)
+                } ?: return
+                val hit = Hit.Word(first, score, false, head, note, senses, article)
+                if (score == 80) suggestions += hit else direct += hit
+            }
+            if (src == 1) {
+                for (form in English.lookup(query.lowercase())) {
+                    val article = lex?.articles(src, form.lemma)?.firstOrNull()
+                    word(form.lemma, 119, form.label + "  ·  " + form.forms,
+                        if (form.label == "复数") article else article?.preferVerb())
+                }
+            } else {
+                for ((lemma, hits) in verbs?.lookup(query).orEmpty().groupBy { it.infinitive }.entries.take(6)) {
+                    val best = hits.firstOrNull { it.bare.equals(query, true) } ?: hits.first()
+                    val article = lex?.articles(src, lemma)?.firstOrNull { it.head.equals(lemma, true) }?.preferVerb()
+                    val senses = translations(src, lemma)
+                    val score = if (article == null && senses.isEmpty()) 86 else if (best.bare.equals(query,true)) 118 else 105
+                    direct += Hit.Verb(best, score, senses, hits, article)
                 }
             }
-            translations(1, query).firstOrNull()?.let { direct += Hit.Word(it, 111, false, query) }
-        }
-        if (allows(2)) {
-            val grouped = verbs?.lookup(query).orEmpty().groupBy { it.infinitive }
-            for ((lemma, hits) in grouped.entries.take(6)) {
-                val best = hits.firstOrNull { it.bare.equals(query, true) } ?: hits.first()
-                val meanings = translations(2, lemma)
-                direct += Hit.Verb(best, if (meanings.isEmpty()) 86 else if (best.bare.equals(query, true)) 114 else 109, meanings, hits)
+            for (base in lex?.lemmas(src, query).orEmpty()) {
+                val entry = lex?.articles(src, base)?.firstOrNull { it.head == base } ?: continue
+                word(base, 112, article = entry)
             }
-            if (grouped.keys.none { it.equals(query, true) }) {
-                translations(2, query).firstOrNull()?.let { direct += Hit.Word(it, 111, false, query) }
+            val entries = lex?.articles(src, query).orEmpty()
+            for (article in entries) {
+                val score = if (article.head == query) 115 else if (article.head.equals(query,true)) 114 else 101
+                word(article.head, score, article = article)
             }
+            if (entries.isEmpty()) word(query, 110)
+            for (article in lex?.articles(src, query, true).orEmpty()) word(article.head, 80, article = article)
         }
-        val exact = direct.sortedByDescending { it.score }.map {
-            if (it is Hit.Word) it.copy(senses = translations(it.entry.src, it.lemma)) else it
-        }.distinctBy { it.source to it.head.lowercase() }
-        val suggestions = mutableListOf<Hit>()
-        for (src in 1..2) {
-            if (!allows(src)) continue
-            val prefix = "$src${foldLatin(query)}"
-            val pos = reverse.binarySearch { it.substringBefore('\t').compareTo(prefix) }
-            var i = if (pos < 0) -pos - 1 else pos + 1
-            var count = 0
-            while (i < reverse.size && count < 10 && reverse[i].startsWith(prefix)) {
-                val head = reverse[i++].substringAfter('\t').substringBefore(':')
-                val senses = translations(src, head)
-                if (senses.isEmpty()) continue
-                suggestions += Hit.Word(senses.first(), 80, false, head, senses = senses)
-                count++
-            }
-        }
-        val candidates = (exact + suggestions.sortedBy { foldLatin(it.head) }).distinctBy { it.source to it.head }
-        if (exact.isNotEmpty()) return candidates
-        val chinese = words.filter { it.score >= 92 }
-        return chinese + candidates
+        val exact = direct.sortedByDescending { it.score }.distinctBy { it.source to it.head }
+        val matches = if (exact.isEmpty()) chinese else exact
+        return (matches + suggestions.sortedBy { foldLatin(it.head) }).distinctBy { it.source to it.head }
     }
 
     fun entry(id: Long): Entry? = query(
@@ -270,17 +255,6 @@ class Dictionary(private val db: SQLiteDatabase, private val reverse: List<Strin
         return out
     }
 
-    private fun ftsQuery(raw: String): String? {
-        val folded = foldLatin(raw)
-        val tokens = Regex("[\\p{L}\\p{N}]+").findAll(folded)
-            .map { it.value }
-            .filter { it.length >= 2 && it !in FTS_OPS }
-            .take(4)
-            .toList()
-        if (tokens.isEmpty()) return null
-        return tokens.joinToString(" ") { "$it*" }
-    }
-
     companion object {
         fun open(context: Context): Dictionary {
             val version = context.assets.open("dict.version").bufferedReader().use { it.readText().trim() }
@@ -296,7 +270,7 @@ class Dictionary(private val db: SQLiteDatabase, private val reverse: List<Strin
                 marker.writeText(version)
             }
             val db = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
-            return Dictionary(db, context.assets.open("reverse.tsv").bufferedReader().use { it.readLines() })
+            return Dictionary(db, context.assets.open("reverse.tsv").bufferedReader().use { it.readLines() }, Lexicon.open(context))
         }
     }
 }
@@ -310,5 +284,3 @@ private fun Cursor.toEntry() = Entry(
     gloss = getString(5),
     plain = getString(6),
 )
-
-private val FTS_OPS = setOf("and", "or", "not", "near")

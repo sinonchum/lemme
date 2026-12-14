@@ -28,6 +28,12 @@ class LemmeTest {
         assertFalse(results("repasser").any { it is Hit.Word && it.lemma.isBlank() })
         assertTrue(results("rogu").any { it is Hit.Word && it.lemma == "rogue" })
         assertEquals("rogue", (results("rogue").first() as Hit.Word).lemma)
+        assertTrue(results("chevaux", LangFilter.FR).any { it.head == "cheval" })
+        assertTrue(results("rogues", LangFilter.EN).any { it.head == "rogue" })
+        assertTrue(results("repasser").first().article!!.meanings.any { "熨" in it })
+        assertTrue(results("prendre").first().article!!.examples.isNotEmpty())
+        assertTrue(results("went").first().article!!.meanings.first().contains("去"))
+        assertTrue(results("chevaux", LangFilter.FR).first().article!!.meanings.any { "马" in it })
         val allons = results("allons").first() as Hit.Verb
         assertEquals("aller", allons.conj.infinitive)
         assertEquals("去", allons.meanings.first().simp)

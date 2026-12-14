@@ -43,3 +43,10 @@ Each part of the compilation keeps its original license. Adaptations of the CC B
 
 应用源代码与词典数据分开授权。见仓库根目录 LICENSE。
 Application source code is licensed separately from the dictionary data. See LICENSE at the repository root.
+
+Lemme lex.db — 词头、释义、读音、词形和例句经筛选、重排、合并及规范化，改编数据依 CC BY-SA 4.0 发布。
+https://creativecommons.org/licenses/by-sa/4.0/
+中文维基词典贡献者，按词头查阅 https://zh.wiktionary.org/wiki/ ，Kaikki.org / Tatu Ylonen, Wiktextract: Wiktionary as Machine-Readable Structured Data (LREC 2022). https://kaikki.org/zhwiktionary/
+FreeDict + WikDict (Karl Bartel, Wiktionary contributors), eng-zho / fra-zho 2026.12.07 https://freedict.org/downloads/
+Ouimot 2026-11-17-r9 (含 AI 辅助编写的例句和释义) https://ouimot.9nal.xyz/licenses
+来源、快照 SHA256 和处理脚本：tools/lexicon-sources.json、tools/lexicon.py；Lemme 补充条目见 tools/editorial.json。

@@ -20,17 +20,7 @@ import app.cijing.ui.theme.LocalFlexaColors
 import java.util.Locale
 import kotlinx.coroutines.*
 
-private data class Article(val phonetic: String, val meanings: List<String>, val examples: List<String>)
-
-private val articles = mapOf(
-    (2 to "repasser") to Article("/ʁə.pɑ.se/", listOf("v.t.  熨平，熨烫（衣物）", "v.i.  再经过；再来，回头再来", "v.t.  重考；重新参加（考试）"),
-        listOf("repasser une chemise   熨衬衫", "Je repasserai demain.   我明天再来。", "repasser un examen   重考", "un fer à repasser   熨斗")),
-    (1 to "rogue") to Article("英 /rəʊɡ/     美 /roʊɡ/", listOf("n.  无赖，骗子；淘气鬼", "n.  离群的野兽", "adj.  失控的；擅自行动的"),
-        listOf("a lovable rogue   讨人喜欢的淘气鬼", "a rogue trader   擅自违规交易的交易员", "a rogue elephant   离群的象")),
-    (2 to "rogue") to Article("/ʁɔɡ/", listOf("adj.  傲慢的，态度生硬的"), listOf("un ton rogue   傲慢的口气")),
-)
-
-private fun Hit.lines(): List<String> = articles[source to head.lowercase()]?.meanings ?: when (this) {
+private fun Hit.lines(): List<String> = article?.meanings ?: when (this) {
     is Hit.Word -> senses.map { it.simp }
     is Hit.Verb -> meanings.map { it.simp }
 }
@@ -69,7 +59,7 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
             if (hits == null) LinearProgressIndicator()
             if (hits?.isEmpty() == true) Text(stringResource(R.string.no_results), color = colors.secondary)
             for (hit in hits.orEmpty()) {
-                val article = articles[hit.source to hit.head.lowercase()]
+                val article = hit.article
                 val en = hit.source == 1
                 val label = if (en) "英语" else "法语"
                 Spacer(Modifier.height(20.dp))
@@ -95,8 +85,8 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
                     TextButton(onClick = { openVerb(nav, hit.head, hit.conj.bare) }) { Text("查看变位表 →", color = colors.accent) }
                 }
                 if (hit is Hit.Word && hit.note.isNotBlank()) Text(hit.note, color = colors.secondary)
-                if (en && hit.head.equals("rogue", true)) Text("复数    rogues", color = colors.secondary)
-                if (article != null) {
+                article?.let { Text(it.credit, color = colors.secondary, style = type.labelSmall) }
+                if (article != null && article.examples.isNotEmpty()) {
                     Text("搭配与例句", style = type.titleMedium, color = colors.ink, modifier = Modifier.padding(vertical = 16.dp))
                     for (example in article.examples) Text(example, color = colors.ink, modifier = Modifier.padding(bottom = 12.dp))
                 }
