@@ -1,122 +1,42 @@
-# Flexa
+# Lemme · 中英法词典
 
-离线中英、中法词典，附一小部分英法短译。Android 原生应用，词典本身不需要网络。
+在 Android 上读英语和法语，遇到不认识的词，按原样输入就能查。Lemme 先显示本地释义，再从中文维基词典补充在线释义。没有网络也能查内置词库和个人词典。
 
-A small offline Chinese–English and Chinese–French dictionary for Android, with a shorter English–French set. The dictionary itself does not use the network.
+[下载 Android 测试版](https://github.com/sinonchum/lemme/releases) · [报告词条或应用问题](https://github.com/sinonchum/lemme/issues)
 
-作者 / Author: Simon QIN ([sinonchum](https://github.com/sinonchum))
+## 从一个词开始
 
-## 它是什么
+- 输入 `went`、`children` 或 `chevaux`，查看原形 `go`、`child` 或 `cheval` 的释义。
+- 输入 `pain`，在「融合」里对照英语的“疼痛”和法语的“面包”。只想看一种语言时，直接切换「中英」或「中法」。
+- 输入 `repasser`，查看中文义项和双语例句，再点「查看变位表」按语式和时态浏览。
+- 输入 `rogue state`，点英音或美音旁的扬声器听读音。音标随词库覆盖而异，短语没有整条音标时会分词标注，不能反映所有连读和重音变化。
 
-Flexa 用 Kotlin、Jetpack Compose 和 Material 3 写成。`minSdk` 26，`targetSdk` 37，安装包 id 是 `app.flexa.dictionary`。源码包名是 `app.cijing`。界面默认中文，可在设置里换成 English。
+输入时在本机联想，点候选或提交查询打开词条。支持中文反查、系统选词查词、生词收藏和复习。
 
-功能：
+## 网络和语音
 
-- 离线搜索，自动判断中文、拼音、英语、法语；支持前缀，结果很少时做有限的编辑距离；保留搜索历史。
-- 拼音可无调、数字调或声调符号（`zhongguo`、`zhong1guo2`、`zhōngguó`）。简体和繁体都入库、都可搜。
-- 法语动词的主要时态与语式。可以从释义里的不定式打开，也可以从变位形式搜回原形（`allons` → `aller`）。
-- 词条附例句。
-- 用系统 `TextToSpeech` 朗读中文、英语、法语。没有安装对应语音时，页面会说明。
-- 生词本和闪卡。用户数据用 Room。复习是简化的 SM-2。
-- 系统选词菜单（`ACTION_PROCESS_TEXT`）、可选的剪贴板建议（默认关）、拍照或相册查词。
+**联网查词默认开启。** 打开词条时，Lemme 会通过 HTTPS 将查询词或词头发送给[中文维基词典](https://zh.wiktionary.org/)，包括从个人词典打开的词头。对方可以看到请求 IP。在线结果按语言筛选并链接到原词条，可能与内置释义重复；网络不可用时可继续阅读本地结果。查阅保密词汇前，请在「设置 → 联网查词」关闭此功能。
 
-拍照查词使用 Google Play 服务里的中文识别模型，没有把模型打进安装包。第一次识别需要联网下载该模型；之后可以离线。没有 Play 服务时，拍照页会说明原因，搜索、朗读、变位和生词本仍然可用。`INTERNET` 权限只为这一次下载。
+朗读使用 Android 系统文字转语音服务，选择设备上已安装的对应地区离线声音。可在「设置 → 离线语音包」自行安装英式英语、美式英语或法国法语。可选语音和下载方式取决于设备与语音引擎。拍照识别首次使用可能需要 Google Play 服务下载模型。
 
-## What it is
+## 导入个人词典
 
-Flexa is a native Android app written with Kotlin, Jetpack Compose, and Material 3. `minSdk` is 26, `targetSdk` is 37, and the install id is `app.flexa.dictionary`. Sources live in the `app.cijing` package. The UI defaults to Chinese and can be switched to English in settings.
+在「设置 → 我的词典」选择语言并导入合法持有的 **UTF-8 TSV** 或 **StarDict 纯文本 ZIP**。TSV 每行一条，词头和释义之间用一个制表符分隔。[下载示例 TSV](https://github.com/sinonchum/lemme/releases/download/v3.1.0-alpha.1/Lemme-demo.tsv)。词典文件保存在本机，不会整包上传，可单独停用或移除。暂不支持 MDX/MDD。
 
-Features:
+## 安装与构建
 
-- Offline search with automatic language detection, prefix match, a short edit-distance fallback, and search history.
-- Pinyin with or without tones (`zhongguo`, `zhong1guo2`, `zhōngguó`). Traditional and simplified forms are both stored and both searched.
-- French conjugation for the main moods and tenses, from an infinitive in a gloss or from a conjugated form (`allons` → `aller`).
-- Example sentences on entries.
-- Offline speech through Android `TextToSpeech` for Chinese, English, and French. If that voice is missing, the entry says so.
-- A wordbook and flashcards. User data is Room. Review uses a small SM-2-style schedule.
-- Copy-to-lookup from the text-selection menu (`ACTION_PROCESS_TEXT`), an optional clipboard suggestion (off by default), and photo or camera lookup.
+Android 8.0 及以上。请在 Releases 中选择预发布版的 `.apk`，不要下载源码压缩包。测试包使用调试签名；遇到签名冲突时不要直接卸载，以免丢失本地数据。
 
-Camera lookup uses the unbundled Play services Chinese recognizer. It is not baked into the APK. The first scan needs a network connection so Play services can download that model; later scans can run offline. Without Play services, the camera screen explains why, and search, speech, conjugation, and the wordbook still work. The `INTERNET` permission exists only for that download.
+使用 JDK 17、Android SDK 37.2 和仓库中的 Gradle Wrapper。本文对应 3.2 测试版，请检出对应标签而非旧版主线：
 
-## 界面 / Screenshots
-
-查词、词条、法语变位、生词本、复习，以及深色词条。这些图由 JVM 上的 Roborazzi 渲染，不是模拟器截图。
-
-Lookup, an entry, French conjugation, the wordbook, review, and a dark entry. These frames are Roborazzi renders from the JVM, not emulator screenshots.
-
-| 查词 Lookup | 词条 Entry |
-| --- | --- |
-| ![Lookup](docs/screenshots/home-search.png) | ![Entry 中国](docs/screenshots/entry-china.png) |
-
-| 变位 Conjugation | 生词本 Wordbook |
-| --- | --- |
-| ![aller](docs/screenshots/conjugation-aller.png) | ![Wordbook](docs/screenshots/wordbook.png) |
-
-| 复习 Review | 深色 Dark |
-| --- | --- |
-| ![Review](docs/screenshots/review-card.png) | ![Dark entry](docs/screenshots/entry-china-dark.png) |
-
-## 构建 / Build
-
-需要 JDK 17+、Android SDK Platform 37.2、Build-Tools 36。
-
-Requires JDK 17+, Android SDK platform 37.2, and build-tools 36.
-
-```bash
-export ANDROID_HOME="$HOME/android-sdk"   # or set sdk.dir in local.properties
-./gradlew testDebugUnitTest
-./gradlew assembleDebug
+```sh
+git clone --branch v3.2.0-alpha.1 https://github.com/sinonchum/lemme.git
+cd lemme
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-调试包 / Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
+输出：`app/build/outputs/apk/debug/app-debug.apk`。Windows 可使用 `gradlew.bat`。
 
-`compileSdk` 是 37.2，因为当前 Jetpack Compose 要求这个平台。Release 打开 R8 和资源压缩，并用 debug 证书签名，这样没有私有密钥也能打出 release 包。不要把 keystore、`local.properties` 或 APK 提交进仓库。
+## 数据与许可
 
-`compileSdk` is 37.2 because current Jetpack Compose requires that platform. Release builds turn on R8 and resource shrinking and are signed with the debug key, so they can be produced without a private keystore. Do not commit a keystore, `local.properties`, or APKs.
-
-预构建数据库已经在 `app/src/main/assets/dict.db.gz`（约 25 MB，低于 GitHub 单文件 100 MB 上限）。平常的 `assembleDebug` 不会重新下载语料。AGP 打包时会解开 `*.gz`，运行时资源名是 `dict.db`。第一次启动把这份 SQLite 复制到应用私有目录。
-
-The prebuilt database is already at `app/src/main/assets/dict.db.gz` (about 25 MB, under GitHub’s 100 MB file limit). A normal `assembleDebug` does not re-download corpora. AGP unpacks `*.gz` assets while packaging; at runtime the asset is named `dict.db`. The first launch copies that SQLite file into app storage.
-
-条目 / Counts: CC-CEDICT 125,589, CFDICT 56,299, English–French short phrases 1,699, example sentences 58,938, French infinitives indexed for conjugation 3,816.
-
-### 重建数据 / Rebuild the data
-
-```bash
-python3 tools/build_dictionary.py
-```
-
-只需 Python 3.11+ 标准库。脚本下载 CC-CEDICT、CFDICT 和 Tatoeba 句库，再写出 gzip 的 SQLite（FTS4）、`verbs.txt` 和许可说明。原始下载留在 `tools/cache/`，不纳入版本库；那份缓存可以超过 100 MB。使用 FTS4 而不是 FTS5，是为了在 API 26 上也能打开。
-
-Python 3.11+ and the standard library are enough. The script downloads CC-CEDICT, CFDICT, and the Tatoeba exports, then writes the gzip SQLite (FTS4), `verbs.txt`, and the license notices. Raw downloads stay in `tools/cache/` and are not committed; that cache can exceed 100 MB. FTS4 is used instead of FTS5 so the file opens on API 26.
-
-### 测试 / Tests
-
-```bash
-./gradlew testDebugUnitTest
-```
-
-单测覆盖拼音规范化、语言判断、变位检索（含 `allons` → `aller`）和复习间隔。界面截图测试在 `app/src/test/java/app/cijing/ui/FlexaScreenshots.kt`。
-
-Unit tests cover pinyin normalization, language detection, conjugation lookup (including `allons` → `aller`), and the review schedule. UI frames are recorded by `app/src/test/java/app/cijing/ui/FlexaScreenshots.kt`.
-
-## 许可 / Licenses
-
-**应用代码是 MIT**，见 [`LICENSE`](LICENSE)。版权归 Simon QIN。词典数据、例句和字体不适用 MIT，各自保留原来的许可。
-
-**Application code is MIT.** See [`LICENSE`](LICENSE). Copyright Simon QIN. Dictionary data, example sentences, and the bundled font are not under MIT; each keeps its own license.
-
-| 来源 Source | 内容 Content | 许可 License |
-| --- | --- | --- |
-| [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) / MDBG, from Paul Denisowski’s CEDICT | 汉英 Chinese–English | CC BY-SA 4.0 |
-| [CFDICT](https://chine.in/mandarin/dictionnaire/CFDICT/) / David Houstin, Chine Informations, 14 Dec 2024 | 汉法 Chinese–French | CC BY-SA 3.0 |
-| [Tatoeba](https://tatoeba.org/en/terms_of_use) contributors | 短例句，以及从短句对抽出的英法词头。Short examples, and English–French headwords taken from short pairs | CC BY 2.0 FR |
-| [Gelasio](https://github.com/SorkinType/Gelasio) / Eben Sorkin | 西文词头与例句用的字体。度量上对齐 Georgia。Latin headwords and examples. Georgia-metric. | SIL Open Font License 1.1 |
-
-数据库是改编后的汇编：做了结构化、加了检索键，例句只保留短句，每个词头最多两条。CC BY-SA 部分的改编仍以 CC BY-SA 提供。Tatoeba 句子仍是 CC BY 2.0 FR。原文头部和完整说明在 `data/licenses/` 与 `app/src/main/assets/NOTICE.txt`，应用内「数据许可」页也有一份。Gelasio 的 OFL 全文在 `third_party/gelasio/OFL.txt`。中文界面用系统字体。
-
-The database is an adapted compilation: rows were normalized, search keys were added, and only short sentences were kept (at most two per headword). Adaptations of the CC BY-SA dictionaries stay under CC BY-SA. Tatoeba sentences remain CC BY 2.0 FR. Headers and the full notice are in `data/licenses/` and `app/src/main/assets/NOTICE.txt`, and on the in-app data-license screen. The Gelasio OFL text is `third_party/gelasio/OFL.txt`. Chinese uses the system face.
-
-法语变位表由应用内的语法规则生成（规则动词、词干变化的 -er 动词，以及主要不规则动词族），不是 Wiktionary 或语法书的复制。
-
-French conjugation tables are generated by grammar rules in the app (regular paradigms, stem-changing *-er* verbs, and the main irregular families). They are not a copy of Wiktionary or a published conjugation book.
+应用代码使用 [MIT](LICENSE)。词典数据、音标和字体各自保留原许可，不随代码统一授权。内置数据包括 CC-CEDICT、CFDICT、中文维基词典、FreeDict、Ouimot 和 ipa-dict。详见[测试版数据声明](https://github.com/sinonchum/lemme/blob/v3.2.0-alpha.1/data/licenses/NOTICE.txt)、应用内「数据许可」及 [Gelasio 字体许可](third_party/gelasio/OFL.txt)。在线摘录来自中文维基词典贡献者，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 使用，摘取义项并调整排版。
