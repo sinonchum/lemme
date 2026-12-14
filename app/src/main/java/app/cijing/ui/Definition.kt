@@ -17,7 +17,6 @@ import app.cijing.R
 import app.cijing.data.*
 import app.cijing.speech.Speaker
 import app.cijing.ui.theme.LocalFlexaColors
-import java.util.Locale
 import kotlinx.coroutines.*
 
 private fun Hit.lines(): List<String> = article?.meanings ?: when (this) {
@@ -65,14 +64,7 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
                 Spacer(Modifier.height(20.dp))
                 Text(label, color = colors.accent, style = type.labelLarge)
                 Text(hit.head, style = type.headlineLarge, color = colors.ink)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    article?.let { Text(it.phonetic, color = colors.secondary) }
-                    for (locale in if (en) listOf(Locale.UK, Locale.US) else listOf(Locale.FRANCE)) {
-                        TextButton(onClick = {
-                            speaker.speak(hit.head, locale) { android.widget.Toast.makeText(context, R.string.voice_missing, android.widget.Toast.LENGTH_SHORT).show() }
-                        }) { Text(when (locale) { Locale.UK -> "英音"; Locale.US -> "美音"; else -> "发音" }, color = colors.accent) }
-                    }
-                }
+                Pronunciation(hit.head, en, article?.phonetic.orEmpty(), speaker)
                 if (!term.equals(hit.head, true)) Text("$term → ${hit.head}", color = colors.accent)
                 Spacer(Modifier.height(12.dp))
                 ReadingBlock(if (article == null) "参考译义" else "常用释义") {
@@ -110,6 +102,7 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
                 article?.let { Text(it.credit, Modifier.padding(top = 12.dp), color = colors.secondary, style = type.labelMedium) }
                 Spacer(Modifier.height(20.dp))
             }
+            Online(term, if (term.any { it in '一'..'龥' }) "ZH" else pair)
         }
     }
 }

@@ -11,6 +11,19 @@ import app.cijing.data.*
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class LemmeTest {
+    @Test fun offlineIPA() {
+        val context = RuntimeEnvironment.getApplication()
+        val uk = app.cijing.ui.phonetics(context, "rogue state", java.util.Locale.UK)
+        val us = app.cijing.ui.phonetics(context, "rogue state", java.util.Locale.US)
+        assertTrue("əʊ" in uk && "oʊ" in us && "eɪ" in uk && "eɪ" in us)
+        assertTrue(app.cijing.ui.phonetics(context, "repasser", java.util.Locale.FRANCE).isNotBlank())
+    }
+    @Test fun webLanguages() {
+        val html = "<h2>英語</h2><ol><li>面包以外<dl><dd>例句</dd></dl></li></ol><h2>法语</h2><ol><li>面包</li></ol>"
+        assertEquals(listOf("FR  面包"), app.cijing.ui.senses(html,"FR"))
+        assertEquals(listOf("EN  面包以外"), app.cijing.ui.senses(html,"EN"))
+    }
+
     @Test fun personalLibrary() {
         val context = RuntimeEnvironment.getApplication()
         val dict = Dictionary.open(context)

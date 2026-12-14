@@ -72,7 +72,12 @@ fun HomeRoute(app: AppContainer, nav: NavHostController) {
     LaunchedEffect(submitted, ready, vm.results) {
         if (submitted && ready) {
             submitted = false
-            vm.results.firstOrNull()?.let { open(it) }
+            val first = vm.results.firstOrNull()
+            if (context.online() && (first == null || first.score == 80)) {
+                vm.submit()
+                val key = android.net.Uri.encode(vm.query.trim())
+                nav.navigate("definition/$key/${vm.filter.name}/0/$key")
+            } else first?.let { open(it) }
         }
     }
     val pending by app.pending.collectAsStateWithLifecycle()

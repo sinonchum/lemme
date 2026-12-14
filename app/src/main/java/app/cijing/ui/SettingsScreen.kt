@@ -52,7 +52,14 @@ fun SettingsRoute(app: AppContainer, nav: NavHostController) {
                 activity.recreate()
             },
         )
+        Text(stringResource(R.string.voice_data) + "    ›", color = colors.accent,
+            modifier = Modifier.fillMaxWidth().clickable { voices(activity) }.padding(FlexaSpace.s16))
         Section(stringResource(R.string.lookup))
+        var enabled by remember { mutableStateOf(activity.online()) }
+        ToggleRow(stringResource(R.string.online_title), stringResource(R.string.online_hint), enabled) {
+            enabled = it
+            activity.lookupPrefs().edit().putBoolean("online", it).apply()
+        }
         ToggleRow(stringResource(R.string.clipboard_lookup), stringResource(R.string.clipboard_hint), app.settings.clipboard.value, app.settings::setClipboard)
         Text(
             stringResource(R.string.ocr_note),

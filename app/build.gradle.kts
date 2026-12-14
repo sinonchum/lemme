@@ -16,8 +16,8 @@ android {
         applicationId = "app.flexa.dictionary"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10
-        versionName = "3.1.1"
+        versionCode = 11
+        versionName = "3.2.0"
     }
 
     buildTypes {
@@ -71,6 +71,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("org.jsoup:jsoup:1.18.3")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

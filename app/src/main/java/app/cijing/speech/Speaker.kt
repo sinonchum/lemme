@@ -19,23 +19,39 @@ class Speaker(context: Context) {
             queued = { speak(text, locale, onMissing) }
             if (engine == null) {
                 tts = TextToSpeech(app) { status ->
+                    main.post {
+                    if (tts == null) return@post
                     ready = status == TextToSpeech.SUCCESS
                     val next = queued
                     queued = null
-                    if (ready) next?.invoke() else main.post(onMissing)
+                    if (ready) next?.invoke() else { shutdown(); onMissing() }
+                    }
                 }
             }
             return
         }
-        val available = engine.setLanguage(locale)
-        if (available == TextToSpeech.LANG_MISSING_DATA || available == TextToSpeech.LANG_NOT_SUPPORTED) {
-            main.post(onMissing)
+        val voice = engine.voices.orEmpty().firstOrNull {
+            !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() &&
+                it.locale.language == locale.language && (locale.country.isEmpty() || it.locale.country == locale.country)
+        }
+        if (voice == null || engine.setVoice(voice) != TextToSpeech.SUCCESS) {
+            onMissing()
             return
         }
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "flexa")
+        val id = java.util.UUID.randomUUID().toString()
+        engine.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+            override fun onDone(utteranceId: String?) = Unit
+            @Deprecated("Android callback")
+            override fun onError(utteranceId: String?) {
+                if (id == utteranceId) main.post { if (tts === engine) onMissing() }
+            }
+        })
+        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR) onMissing()
     }
 
     fun shutdown() {
+        queued = null
         tts?.shutdown()
         tts = null
         ready = false

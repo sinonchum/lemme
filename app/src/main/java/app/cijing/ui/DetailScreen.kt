@@ -203,6 +203,7 @@ internal fun DetailBody(
                 )
             }
         }
+        if (entry.src in 1..2) Column(Modifier.padding(horizontal = FlexaSpace.s16)) { Online(entry.simp, "ZH") }
         Box(Modifier.padding(bottom = FlexaSpace.s32))
     }
 }

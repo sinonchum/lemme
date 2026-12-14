@@ -108,8 +108,8 @@
     <string name="lookup">Lookup</string>
     <string name="clipboard_lookup">Clipboard lookup</string>
     <string name="clipboard_hint">When you return, a short clipboard string can be offered on the search screen. Off by default.</string>
-    <string name="ocr_note">Camera lookup uses the Chinese recognizer from Google Play services and needs a network connection the first time. The dictionary itself stays offline.</string>
-    <string name="about_flexa">Lemme · offline dictionary</string>
+    <string name="ocr_note">Camera lookup uses the Chinese recognizer from Google Play services and needs a network connection the first time.</string>
+    <string name="about_flexa">Lemme · Dictionary</string>
     <string name="licenses">Data licenses</string>
     <string name="take_photo">Camera</string>
     <string name="pick_image">Photos</string>
@@ -125,4 +125,11 @@
     <string name="lookup_failed">Lookup failed. Try again.</string>
     <string name="missing_meaning">Form found, no Chinese gloss</string>
     <string name="all_forms">Conjugate</string>
+    <string name="uk_voice">UK</string>
+    <string name="us_voice">US</string>
+    <string name="fr_voice">FR</string>
+    <string name="voice_data">Offline voices</string>
+    <string name="voice_help">No matching offline voice. Install one in system speech settings. Data charges may apply.</string>
+    <string name="online_title">Online lookup</string>
+    <string name="online_hint">Send the term to Chinese Wiktionary when opening an entry. Disable for local lookup only.</string>
 </resources>

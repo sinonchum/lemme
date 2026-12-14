@@ -107,8 +107,8 @@
     <string name="lookup">查词</string>
     <string name="clipboard_lookup">读取剪贴板</string>
     <string name="clipboard_hint">回到应用时，若剪贴板有短文本，在搜索页给出一条建议。默认关闭。</string>
-    <string name="ocr_note">拍照查词使用 Google Play 服务里的中文识别模型，首次需要联网下载。词典本身不联网。</string>
-    <string name="about_flexa">Lemme · 离线词典</string>
+    <string name="ocr_note">拍照查词使用 Google Play 服务里的中文识别模型，首次需要联网下载。</string>
+    <string name="about_flexa">Lemme · 中英法词典</string>
     <string name="licenses">数据许可</string>
     <string name="take_photo">拍照</string>
     <string name="pick_image">相册</string>
@@ -124,4 +124,11 @@
     <string name="lookup_failed">查询失败，请重试</string>
     <string name="missing_meaning">已识别词形，暂无中文释义</string>
     <string name="all_forms">查看变位</string>
+    <string name="uk_voice">英音</string>
+    <string name="us_voice">美音</string>
+    <string name="fr_voice">法音</string>
+    <string name="voice_data">离线语音包</string>
+    <string name="voice_help">没有可用的对应离线语音。可在系统语音服务中自行下载，下载可能消耗流量。</string>
+    <string name="online_title">联网查词</string>
+    <string name="online_hint">打开词条时向中文维基词典发送词头或查询词，补充释义。关闭后仅查本地。</string>
 </resources>
