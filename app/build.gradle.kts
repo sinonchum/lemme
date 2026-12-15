@@ -18,8 +18,8 @@ android {
         applicationId = "app.flexa.dictionary"
         minSdk = 26
         targetSdk = 37
-        versionCode = 13
-        versionName = "3.2.2"
+        versionCode = 14
+        versionName = "3.3.0"
     }
 
     buildTypes {

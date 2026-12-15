@@ -41,7 +41,7 @@ internal fun senses(html: String, pair: String): List<String> {
 }
 
 internal fun fetchWiki(term: String, pair: String): List<String> {
-    val url = URL("https://zh.wiktionary.org/w/api.php?action=parse&format=json&prop=text&redirects=1&page=" + Uri.encode(term))
+    val url = URL("https://zh.wiktionary.org/w/api.php?action=parse&variant=zh-hans&format=json&prop=text&redirects=1&page=" + Uri.encode(term))
     val conn = url.openConnection() as HttpsURLConnection
     try {
         conn.connectTimeout = 4000

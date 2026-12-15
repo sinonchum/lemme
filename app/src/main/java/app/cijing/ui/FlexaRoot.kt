@@ -113,6 +113,8 @@ fun FlexaRoot(app: AppContainer) {
                     exitTransition = { ExitTransition.None },
                     popEnterTransition = { EnterTransition.None },
                     popExitTransition = { ExitTransition.None },
+                    predictivePopEnterTransition = { EnterTransition.None },
+                    predictivePopExitTransition = { ExitTransition.None },
                 ) {
                     composable("home") { HomeRoute(app, nav) }
                     composable("definition/{term}/{pair}/{source}/{head}") { item ->
@@ -156,6 +158,10 @@ fun FlexaRoot(app: AppContainer) {
                         val form = entry.arguments?.getString("form").orEmpty()
                         ConjugationRoute(verb, form, onBack = { nav.popBackStack() })
                     }
+                }
+                // Consume only a committed in-app back, never scrub the route with the gesture.
+                androidx.activity.compose.BackHandler(enabled = backStack != null && nav.previousBackStackEntry != null) {
+                    nav.popBackStack()
                 }
             }
         }

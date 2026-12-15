@@ -15,3 +15,4 @@ local.properties
 *.key
 !app/src/main/assets/*.gz
 .cxx/
+__pycache__/
