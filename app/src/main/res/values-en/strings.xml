@@ -132,4 +132,6 @@
     <string name="voice_help">No matching offline voice. Install one in system speech settings. Data charges may apply.</string>
     <string name="online_title">Online lookup</string>
     <string name="online_hint">Send the term to Chinese Wiktionary when opening an entry. Disable for local lookup only.</string>
+    <string name="add_word">Save word</string>
+    <string name="word_added">Saved</string>
 </resources>

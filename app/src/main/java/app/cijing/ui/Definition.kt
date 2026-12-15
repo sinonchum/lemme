@@ -63,7 +63,10 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
                 val label = if (en) "英语" else "法语"
                 Spacer(Modifier.height(20.dp))
                 Text(label, color = colors.accent, style = type.labelLarge)
-                Text(hit.head, style = type.headlineLarge, color = colors.ink)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(hit.head, Modifier.weight(1f), style = type.headlineLarge, color = colors.ink)
+                    SaveWord(app.users, hit)
+                }
                 Pronunciation(hit.head, en, article?.phonetic.orEmpty(), speaker)
                 if (!term.equals(hit.head, true)) Text("$term → ${hit.head}", color = colors.accent)
                 Spacer(Modifier.height(12.dp))
@@ -104,5 +107,35 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
             }
             Online(term, if (term.any { it in '一'..'龥' }) "ZH" else pair)
         }
+    }
+}
+
+@Composable
+private fun SaveWord(users: UserRepository, hit: Hit) {
+    val colors = LocalFlexaColors.current
+    // Wordbook categories 3 and 4 are English and French, not Chinese reverse hits.
+    val entry = Entry(-1, hit.source + 2, hit.head, null, null, hit.lines().joinToString("\n"), null)
+    val key = entry.key()
+    val scope = rememberCoroutineScope()
+    val state by remember(key) { users.saved(key) }.collectAsStateWithLifecycle<Boolean?>(null)
+    val saved = state == true
+    var busy by remember(key) { mutableStateOf(false) }
+    OutlinedButton(
+        enabled = state != null && !busy,
+        onClick = {
+            busy = true
+            scope.launch {
+                try { users.toggle(entry) } finally { busy = false }
+            }
+        },
+        modifier = Modifier.heightIn(min = 48.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accent),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+    ) {
+        Icon(androidx.compose.ui.res.painterResource(if (saved) R.drawable.ic_bookmark_fill else R.drawable.ic_bookmark),
+            contentDescription = null, modifier = Modifier.size(19.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(if (saved) R.string.word_added else R.string.add_word))
     }
 }

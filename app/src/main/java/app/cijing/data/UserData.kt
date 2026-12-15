@@ -62,7 +62,10 @@ interface UserDao {
     @Query("SELECT * FROM cards WHERE key = :key LIMIT 1")
     suspend fun card(key: String): CardEntity?
 
-    @Insert
+    @Query("SELECT EXISTS(SELECT 1 FROM cards WHERE `key` = :key)")
+    fun saved(key: String): Flow<Boolean>
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insertCard(card: CardEntity)
 
     @Update
@@ -88,6 +91,8 @@ class UserRepository(private val dao: UserDao) {
         dao.insertHistory(HistoryEntity(query = text, at = System.currentTimeMillis()))
         dao.trimHistory()
     }
+
+    fun saved(key: String) = dao.saved(key)
 
     suspend fun isSaved(entry: Entry): Boolean = dao.card(entry.key()) != null
 
@@ -150,4 +155,5 @@ class UserRepository(private val dao: UserDao) {
     }
 }
 
-fun Entry.key(): String = "$src:$id"
+// Foreign articles have no stable numeric row ID. Keep old numeric keys intact.
+fun Entry.key(): String = if (id == -1L) "lemma:$src:$simp" else "$src:$id"

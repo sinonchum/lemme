@@ -131,4 +131,6 @@
     <string name="voice_help">没有可用的对应离线语音。可在系统语音服务中自行下载，下载可能消耗流量。</string>
     <string name="online_title">联网查词</string>
     <string name="online_hint">打开词条时向中文维基词典发送词头或查询词，补充释义。关闭后仅查本地。</string>
+    <string name="add_word">加入生词本</string>
+    <string name="word_added">已加入</string>
 </resources>

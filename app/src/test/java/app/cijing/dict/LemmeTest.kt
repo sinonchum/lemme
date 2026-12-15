@@ -11,6 +11,13 @@ import app.cijing.data.*
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class LemmeTest {
+    @Test fun separateBookmarks() {
+        fun word(src: Int, name: String) = Entry(-1, src, name, null, null, "meaning", null)
+        assertNotEquals(word(4, "pain").key(), word(4, "concubin").key())
+        assertNotEquals(word(3, "pain").key(), word(4, "pain").key())
+        assertEquals("3:42", word(3, "pain").copy(id = 42).key())
+    }
+
     @Test fun offlineIPA() {
         val context = RuntimeEnvironment.getApplication()
         val uk = app.cijing.ui.phonetics(context, "rogue state", java.util.Locale.UK)

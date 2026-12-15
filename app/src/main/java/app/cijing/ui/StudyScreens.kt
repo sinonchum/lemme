@@ -83,7 +83,13 @@ fun WordbookRoute(app: AppContainer, nav: NavHostController) {
     val scope = rememberCoroutineScope()
     WordbookBody(
         cards = cards,
-        onOpen = { openEntry(nav, it) },
+        onOpen = { card ->
+            if (card.key.startsWith("lemma:")) {
+                val word = android.net.Uri.encode(card.head)
+                val pair = if (card.src == 3) LangFilter.EN else LangFilter.FR
+                nav.navigate("definition/$word/${pair.name}/${card.src - 2}/$word")
+            } else openEntry(nav, card.entryId)
+        },
         onRemove = { key -> scope.launch(Dispatchers.IO) { app.users.remove(key) } },
         onSearch = { nav.openTab(Tabs.HOME) },
         onReview = { nav.openTab(Tabs.REVIEW) },
@@ -93,7 +99,7 @@ fun WordbookRoute(app: AppContainer, nav: NavHostController) {
 @Composable
 internal fun WordbookBody(
     cards: List<CardEntity>,
-    onOpen: (Long) -> Unit,
+    onOpen: (CardEntity) -> Unit,
     onRemove: (String) -> Unit,
     onSearch: () -> Unit,
     onReview: () -> Unit = onSearch,
@@ -156,7 +162,7 @@ internal fun WordbookBody(
                                 }
                             },
                         ) {
-                            Column(Modifier.fillMaxWidth().background(colors.bg).clickable { onOpen(card.entryId) }.padding(horizontal = FlexaSpace.s24)) {
+                            Column(Modifier.fillMaxWidth().background(colors.bg).clickable { onOpen(card) }.padding(horizontal = FlexaSpace.s24)) {
                                 Row(Modifier.fillMaxWidth().padding(vertical = FlexaSpace.s16), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(painterResource(R.drawable.ic_bookmark), contentDescription = null, tint = colors.secondary, modifier = Modifier.size(18.dp))
                                     Column(Modifier.weight(1f).padding(horizontal = FlexaSpace.s12)) {
