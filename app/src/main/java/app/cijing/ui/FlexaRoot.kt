@@ -57,8 +57,8 @@ import app.cijing.R
 import app.cijing.ui.theme.FlexaMotion
 import app.cijing.ui.theme.FlexaSpace
 import app.cijing.ui.theme.LocalFlexaColors
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 
 @Composable
@@ -109,10 +109,10 @@ fun FlexaRoot(app: AppContainer) {
                 NavHost(
                     navController = nav,
                     startDestination = "home",
-                    enterTransition = { fadeIn(tween(FlexaMotion.content, easing = FlexaMotion.easing)) },
-                    exitTransition = { fadeOut(tween(FlexaMotion.fast)) },
-                    popEnterTransition = { fadeIn(tween(FlexaMotion.content, easing = FlexaMotion.easing)) },
-                    popExitTransition = { fadeOut(tween(FlexaMotion.fast)) },
+                    enterTransition = { EnterTransition.None },
+                    exitTransition = { ExitTransition.None },
+                    popEnterTransition = { EnterTransition.None },
+                    popExitTransition = { ExitTransition.None },
                 ) {
                     composable("home") { HomeRoute(app, nav) }
                     composable("definition/{term}/{pair}/{source}/{head}") { item ->

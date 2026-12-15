@@ -46,7 +46,7 @@ internal fun phonetics(context: Context, head: String, locale: Locale): String {
 internal fun Pronunciation(head: String, english: Boolean, original: String, speaker: Speaker) {
     val c = LocalFlexaColors.current
     val context = LocalContext.current
-    var missing by remember(head) { mutableStateOf("") }
+    val error = stringResource(R.string.voice_missing)
     val locales = if (english) listOf(Locale.UK, Locale.US) else listOf(Locale.FRANCE)
     val ipa by produceState<Map<Locale, String>>(emptyMap(), head, english) {
         value = withContext(Dispatchers.IO) { locales.associateWith { phonetics(context, head, it) } }
@@ -57,15 +57,11 @@ internal fun Pronunciation(head: String, english: Boolean, original: String, spe
         val label = stringResource(when (locale) { Locale.UK -> R.string.uk_voice; Locale.US -> R.string.us_voice; else -> R.string.fr_voice })
         val text = if (!english && original.isNotBlank()) original else ipa[locale].orEmpty()
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = label) {
-            speaker.speak(head, locale) { missing = label }
+            speaker.pronounce(head, locale) { android.widget.Toast.makeText(context, error, android.widget.Toast.LENGTH_SHORT).show() }
         }, verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = c.accent)
             Icon(painterResource(R.drawable.ic_speaker), null, Modifier.padding(horizontal = 10.dp).size(22.dp), tint = c.accent)
             Text(text, color = c.secondary, modifier = Modifier.weight(1f))
         }
     }
-    if (missing.isNotEmpty()) AlertDialog(onDismissRequest = { missing = "" },
-        title = { Text(missing) }, text = { Text(stringResource(R.string.voice_help)) },
-        confirmButton = { TextButton({ missing = ""; voices(context) }) { Text(stringResource(R.string.voice_data)) } },
-        dismissButton = { TextButton({ missing = "" }) { Text(stringResource(android.R.string.cancel)) } })
 }

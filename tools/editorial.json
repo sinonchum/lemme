@@ -26,5 +26,96 @@
     "examples": [
       "un ton rogue  傲慢的口气"
     ]
+  },
+  {
+    "lang": 1,
+    "head": "demure",
+    "ipa": "英 /dɪˈmjʊə/    美 /dɪˈmjʊr/",
+    "senses": [
+      "adj. 娴静的，端庄的；谦恭的",
+      "adj. （衣着）端庄素雅的",
+      "adj. （有时含贬义）故作羞怯的，装矜持的"
+    ],
+    "examples": [
+      "She gave a demure smile.  她露出腼腆的微笑。",
+      "a demure dress  一条素雅得体的连衣裙"
+    ],
+    "forms": [
+      "demurer",
+      "demurest"
+    ],
+    "replace": true
+  },
+  {
+    "lang": 1,
+    "head": "demurely",
+    "ipa": "/dɪˈmjʊəli/",
+    "senses": [
+      "adv. 羞怯地，端庄地；故作矜持地"
+    ],
+    "examples": [
+      "She smiled demurely.  她腼腆地笑了。"
+    ],
+    "forms": [],
+    "replace": true
+  },
+  {
+    "lang": 1,
+    "head": "modest",
+    "ipa": "英 /ˈmɒdɪst/    美 /ˈmɑːdɪst/",
+    "senses": [
+      "adj. 谦虚的，谦逊的",
+      "adj. 适中的，不大的；不昂贵的",
+      "adj. （衣着）端庄的，不暴露的"
+    ],
+    "examples": [
+      "a modest increase  小幅增长"
+    ],
+    "forms": [],
+    "replace": true
+  },
+  {
+    "lang": 2,
+    "head": "concubin",
+    "ipa": "/kɔ̃.ky.bɛ̃/",
+    "senses": [
+      "n.m. 未婚同居伴侣（男）"
+    ],
+    "examples": [
+      "Elle vit avec son concubin.  她和男友同居。"
+    ],
+    "forms": [
+      "concubins"
+    ],
+    "replace": true
+  },
+  {
+    "lang": 2,
+    "head": "concubine",
+    "ipa": "/kɔ̃.ky.bin/",
+    "senses": [
+      "n.f. 未婚同居伴侣（女）",
+      "n.f. （旧时）妾"
+    ],
+    "examples": [
+      "sa concubine  他的同居女友"
+    ],
+    "forms": [
+      "concubines"
+    ],
+    "replace": true
+  },
+  {
+    "lang": 1,
+    "head": "concubine",
+    "ipa": "/ˈkɒŋ.kjʊ.baɪn/",
+    "senses": [
+      "n. （旧时）妾，侍妾"
+    ],
+    "examples": [],
+    "forms": [
+      "concubines"
+    ],
+    "replace": true
   }
 ]

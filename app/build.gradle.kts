@@ -5,6 +5,8 @@ plugins {
 }
 
 android {
+    ndkVersion = "27.3.13750724"
+    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     namespace = "app.cijing"
     compileSdk {
         version = release(37) {
@@ -16,8 +18,8 @@ android {
         applicationId = "app.flexa.dictionary"
         minSdk = 26
         targetSdk = 37
-        versionCode = 11
-        versionName = "3.2.0"
+        versionCode = 13
+        versionName = "3.2.2"
     }
 
     buildTypes {

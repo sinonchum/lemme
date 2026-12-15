@@ -13,6 +13,14 @@ class Speaker(context: Context) {
     private var ready = false
     private var queued: (() -> Unit)? = null
 
+    private val audio = LocalAudio(app)
+
+    fun pronounce(text: String, locale: Locale, onMissing: () -> Unit) {
+        queued = null
+        tts?.stop()
+        audio.play(text, locale) { speak(text, locale, onMissing) }
+    }
+
     fun speak(text: String, locale: Locale, onMissing: () -> Unit) {
         val engine = tts
         if (engine == null || !ready) {
@@ -51,6 +59,7 @@ class Speaker(context: Context) {
     }
 
     fun shutdown() {
+        audio.stop()
         queued = null
         tts?.shutdown()
         tts = null

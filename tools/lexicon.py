@@ -49,7 +49,7 @@ for i in range(4):
             if sense.get('form_of') or 'form-of' in sense.get('tags',[]):
                 continue
             lines = [x.get('pos_title',x['pos'])+'  '+g for g in sense.get('glosses',[]) if han.search(g) and not re.search('的(变位形式|變位形式|一人称单数现在式)',g)]
-            examples = [v['text']+'  '+v.get('translation','') for v in sense.get('examples',[]) if v.get('text')]
+            examples = [v['text']+'  '+v.get('translation','') for v in sense.get('examples',[]) if v.get('text') and len(v['text']) <= 150 and len(v.get('translation') or '') <= 90]
             add(lang,w,'中文维基词典',lines,ipa,examples)
         for f in x.get('forms',[]):
             if set(f.get('tags',[])) & {'plural','feminine','past','participle','comparative','superlative'} and f.get('form'):
@@ -64,6 +64,8 @@ for i in (4,5):
                 [pos+'  '+v.text for v in e.findall('.//{*}quote') if v.text and han.search(v.text)],e.findtext('.//{*}pron',''))
 
 for row in json.loads((here/'editorial.json').read_text('utf8')):
+    if row.get('replace'):
+        entries.pop((row['lang'], row['head']), None)
     add(row['lang'],row['head'],'Lemme',row['senses'],row['ipa'],row['examples'])
     for form in row.get('forms',[]):
         links.add((row['lang'],form,row['head']))

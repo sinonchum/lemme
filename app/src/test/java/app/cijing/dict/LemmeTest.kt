@@ -60,6 +60,10 @@ class LemmeTest {
         val dictionary = Dictionary.open(context)
         val verbs = VerbIndex.build(context.assets.open("verbs.txt").bufferedReader().use { it.readLines() })
         fun results(q: String, pair: LangFilter = LangFilter.ALL) = dictionary.search(q,pair,verbs)
+        val demure = results("demure", LangFilter.EN).first().article!!
+        assertTrue("娴静" in demure.meanings.first())
+        assertTrue("故作" in demure.meanings.last())
+        assertTrue("同居伴侣" in results("concubin", LangFilter.FR).first().article!!.meanings.first())
         fun heads(q: String, pair: LangFilter = LangFilter.ALL) = results(q,pair).take(3).filterIsInstance<Hit.Word>().map { it.entry.simp }
         assertTrue(heads("pain").containsAll(listOf("疼痛", "面包")))
         assertEquals("面包", heads("pain", LangFilter.FR).first())

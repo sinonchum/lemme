@@ -67,7 +67,7 @@ internal fun Definition(app: AppContainer, nav: NavHostController, term: String,
                 Pronunciation(hit.head, en, article?.phonetic.orEmpty(), speaker)
                 if (!term.equals(hit.head, true)) Text("$term → ${hit.head}", color = colors.accent)
                 Spacer(Modifier.height(12.dp))
-                ReadingBlock(if (article == null) "参考译义" else "常用释义") {
+                ReadingBlock(if (article == null) "反查参考（非完整释义）" else "常用释义") {
                     hit.lines().ifEmpty { listOf(stringResource(R.string.missing_meaning)) }.forEachIndexed { index, line ->
                         if (index > 0) HorizontalDivider(color = colors.hairline)
                         Row(Modifier.padding(vertical = 12.dp)) {
